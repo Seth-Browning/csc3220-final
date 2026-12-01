@@ -18,6 +18,7 @@ import 'dart:math';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:csc322_starter_app/db_helpers/items.dart';
 import 'package:csc322_starter_app/screens/general/add_grocery_item_bottom.dart';
+import 'package:csc322_starter_app/widgets/grocery/grocery_item_tile.dart';
 import 'package:csc322_starter_app/widgets/navigation/widget_app_drawer.dart';
 import 'package:csc322_starter_app/widgets/navigation/widget_primary_scaffold.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -119,6 +120,7 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                     child: Card(
                       child: ListTile(
                         title: Text('Meals'),
+                        trailing: Icon(Icons.navigate_next),
                         onTap: () {
                           ref
                               .read(providerPrimaryBottomNavTabIndex.notifier)
@@ -133,6 +135,7 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                     child: Card(
                       child: ListTile(
                         title: Text('Repeats'),
+                        trailing: Icon(Icons.navigate_next),
                         onTap: () {
                           ref
                               .read(providerPrimaryBottomNavTabIndex.notifier)
@@ -186,11 +189,10 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                       //print('Data: ${items[index].data()}');
                       final item = items[index].data() as Map<String, dynamic>;
                   
-                      return Card(
-                        child: ListTile(
-                          title: Text(item['name']),
-                          subtitle: Text('${item['quantity']} ${item['unit']}'),
-                        ),
+                      return GroceryItemTile(
+                        itemName: item['name'],
+                        itemQuantity: item['quantity'],
+                        quantityLabel: item['unit']
                       );
                     },
                   );
