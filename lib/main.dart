@@ -71,14 +71,27 @@ class _MyAppState extends ConsumerState<MyApp> {
   final GoRouter _router = GoRouter(
     initialLocation: ScreenLoginValidation.routeName,
     routes: [
-      GoRoute(path: ScreenLoginValidation.routeName, builder: (context, state) => const ScreenLoginValidation()),
-      GoRoute(path: ScreenSettings.routeName, builder: (context, state) => ScreenSettings()),
-      GoRoute(path: ScreenProfileEdit.routeName, builder: (context, state) => const ScreenProfileEdit()),
+      GoRoute(
+        path: ScreenLoginValidation.routeName,
+        builder: (context, state) => const ScreenLoginValidation(),
+      ),
+      GoRoute(
+        path: ScreenSettings.routeName,
+        builder: (context, state) => ScreenSettings(),
+      ),
+      GoRoute(
+        path: ScreenProfileEdit.routeName,
+        builder: (context, state) => const ScreenProfileEdit(),
+      ),
       GoRoute(
         path: WidgetPrimaryScaffold.routeName,
-        builder: (BuildContext context, GoRouterState state) => const WidgetPrimaryScaffold(),
+        builder: (BuildContext context, GoRouterState state) =>
+            const WidgetPrimaryScaffold(),
       ),
-      GoRoute(path: ScreenHome.routeName, builder: (BuildContext context, GoRouterState state) => ScreenHome()),
+      GoRoute(
+        path: ScreenHome.routeName,
+        builder: (BuildContext context, GoRouterState state) => ScreenHome(),
+      ),
       GoRoute(
         path: ScreenMeals.routeName,
         builder: (BuildContext context, GoRouterState state) => ScreenMeals(),
@@ -92,7 +105,9 @@ class _MyAppState extends ConsumerState<MyApp> {
   //////////////////////////////////////////////////////////////////////////
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = ref.watch(providerUserProfile.select((state) => state.profile.isDarkMode));
+    final isDarkMode = ref.watch(
+      providerUserProfile.select((state) => state.profile.isDarkMode),
+    );
 
     return MaterialApp.router(
       routerConfig: _router,

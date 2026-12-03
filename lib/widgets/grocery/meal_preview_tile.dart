@@ -1,4 +1,5 @@
 import 'package:csc322_starter_app/models/meal.dart';
+import 'package:csc322_starter_app/screens/general/screen_meal_detail.dart';
 import 'package:flutter/material.dart';
 
 class MealPreviewTile extends StatelessWidget {
@@ -8,43 +9,50 @@ class MealPreviewTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: Row(
-        mainAxisAlignment: .spaceAround,
-        children: [
-          Expanded(
-            flex: 2,
-            child: Padding(
-              padding: const EdgeInsets.all(4.0),
-              child: Column(
-                crossAxisAlignment: .start,
-                mainAxisAlignment: .start,
-                children: [
-                  Text(
-                    mealInfo.meal,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                  if (mealInfo.category != '')
+    return InkWell(
+      onTap: () {
+        showModalBottomSheet(context: context, builder: (sheetContext) {
+          return ScreenMealDetail(selectedMeal: mealInfo);
+        });
+      },
+      child: Card(
+        child: Row(
+          mainAxisAlignment: .spaceAround,
+          children: [
+            Expanded(
+              flex: 2,
+              child: Padding(
+                padding: const EdgeInsets.all(4.0),
+                child: Column(
+                  crossAxisAlignment: .start,
+                  mainAxisAlignment: .start,
+                  children: [
                     Text(
-                      mealInfo.category,
-                      style: Theme.of(context).textTheme.labelMedium!
-                          .copyWith(color: Colors.grey),
+                      mealInfo.meal,
+                      style: Theme.of(context).textTheme.bodyLarge,
                     ),
-                  if (mealInfo.area != '')
-                    Text(
-                      mealInfo.area,
-                      style: Theme.of(context).textTheme.labelMedium!
-                            .copyWith(color: Colors.grey)
-                    ),
-                ],
+                    if (mealInfo.category != '')
+                      Text(
+                        mealInfo.category,
+                        style: Theme.of(context).textTheme.labelMedium!
+                            .copyWith(color: Colors.grey),
+                      ),
+                    if (mealInfo.area != '')
+                      Text(
+                        mealInfo.area,
+                        style: Theme.of(context).textTheme.labelMedium!
+                              .copyWith(color: Colors.grey)
+                      ),
+                  ],
+                ),
               ),
             ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Image.network(mealInfo.thumbnailUrl, fit: BoxFit.contain),
-          ),
-        ],
+            Expanded(
+              flex: 1,
+              child: Image.network(mealInfo.thumbnailUrl, fit: BoxFit.contain),
+            ),
+          ],
+        ),
       ),
     );
   }

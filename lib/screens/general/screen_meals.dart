@@ -164,7 +164,7 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
                           thumbnailUrl: item['thumbnail'],
                           tags: item['tags'],
                           youtubeVideo: item['youtube'],
-                          ingredientsAndMeasures: Map<String, String>(),
+                          ingredientsAndMeasures: {'soy sauce': '3/4 cup', 'water': '1/2 cup'},
                         ),
                       );
                     },
