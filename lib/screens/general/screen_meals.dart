@@ -73,7 +73,6 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   //////////////////////////////////////////////////////////////////////////
   @override
   Widget build(BuildContext context) {
-
     // Return the scaffold
     return Scaffold(
       floatingActionButton: FloatingActionButton(
@@ -150,11 +149,27 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
 
                   final items = snapshot.data!.docs;
 
-                  return ListView.builder(itemCount: items.length, itemBuilder: (context, index) {
-                    final item = items[index].data() as Map<String, dynamic>;
-                    return Text(item['id']);
-                  });
-                }
+                  return ListView.builder(
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final item = items[index].data() as Map<String, dynamic>;
+                      return MealPreviewTile(
+                        mealInfo: Meal(
+                          id: item['id'],
+                          meal: item['meal'],
+                          category: item['category'],
+                          area: item['area'],
+                          country: item['country'],
+                          instructions: item['instructions'],
+                          thumbnailUrl: item['thumbnail'],
+                          tags: item['tags'],
+                          youtubeVideo: item['youtube'],
+                          ingredientsAndMeasures: Map<String, String>(),
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
             ),
             ElevatedButton(

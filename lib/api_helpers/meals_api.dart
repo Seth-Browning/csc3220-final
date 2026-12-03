@@ -74,7 +74,7 @@ class TheMealDB {
     for (int i = 1; i <= 20; i++) {
       final ingredient = mealJson['strIngredient$i'];
       final measure = mealJson['strMeasure$i'];
-      if (ingredient == null) continue;
+      if (ingredient == null || ingredient == '') continue;
 
       ingredientMeasures[ingredient] = measure;
     }
