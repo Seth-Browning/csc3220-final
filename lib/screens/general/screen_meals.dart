@@ -23,17 +23,17 @@ import '../../util/message_display/snackbar.dart';
 //////////////////////////////////////////////////////////////////////////
 // StateFUL widget which manages state. Simply initializes the state object.
 //////////////////////////////////////////////////////////////////////////
-class ScreenAlternate extends ConsumerStatefulWidget {
+class ScreenMeals extends ConsumerStatefulWidget {
   static const routeName = '/alternative';
 
   @override
-  ConsumerState<ScreenAlternate> createState() => _ScreenAlternateState();
+  ConsumerState<ScreenMeals> createState() => _ScreenMealsState();
 }
 
 //////////////////////////////////////////////////////////////////////////
 // The actual STATE which is managed by the above widget.
 //////////////////////////////////////////////////////////////////////////
-class _ScreenAlternateState extends ConsumerState<ScreenAlternate> {
+class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   // The "instance variables" managed in this state
   bool _isInit = true;
 

@@ -125,7 +125,7 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                           ref
                               .read(providerPrimaryBottomNavTabIndex.notifier)
                               .selectTab(
-                                BottomNavSelection.ALTERNATE_SCREEN.index,
+                                BottomNavSelection.MEALS_SCREEN.index,
                               );
                         },
                       ),

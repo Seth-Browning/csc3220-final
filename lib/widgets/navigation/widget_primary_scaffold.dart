@@ -17,7 +17,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 // App relative file imports
-import '../../screens/general/screen_alternate.dart';
+import '../../screens/general/screen_meals.dart';
 import '../../screens/general/screen_home.dart';
 import 'widget_primary_app_bar.dart';
 import 'widget_app_drawer.dart';
@@ -119,8 +119,8 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
   Widget _getScreenToDisplay(int currentTabIndex) {
     if (currentTabIndex == BottomNavSelection.HOME_SCREEN.index)
       return ScreenHome();
-    else if (currentTabIndex == BottomNavSelection.ALTERNATE_SCREEN.index)
-      return ScreenAlternate();
+    else if (currentTabIndex == BottomNavSelection.MEALS_SCREEN.index)
+      return ScreenMeals();
     else if (currentTabIndex == BottomNavSelection.REPEATS_SCREEN.index)
       return ScreenRepeats();
     else
@@ -137,7 +137,7 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
     else if (currentTabIndex == BottomNavSelection.REPEATS_SCREEN.index)
       return Text('Repeats');
     else
-      return Text("Alternate");
+      return Text("Meals");
   }
 
   ////////////////////////////////////////////////////////////////
@@ -177,7 +177,7 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
         },
         items: [
           BottomNavigationBarItem(label: "Home", activeIcon: Icon(Icons.home), icon: Icon(Icons.home)),
-          BottomNavigationBarItem(label: "Alternate", activeIcon: Icon(Icons.business), icon: Icon(Icons.business)),
+          BottomNavigationBarItem(label: "Meals", activeIcon: Icon(Icons.business), icon: Icon(Icons.business)),
           BottomNavigationBarItem(label: "Repeats", activeIcon: Icon(Icons.repeat), icon: Icon(Icons.repeat)),
         ],
       ),
