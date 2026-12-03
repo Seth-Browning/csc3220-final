@@ -14,6 +14,9 @@
 import 'dart:async';
 
 // Flutter external package imports
+import 'package:csc322_starter_app/api_helpers/meals_api.dart';
+import 'package:csc322_starter_app/models/meal.dart';
+import 'package:csc322_starter_app/widgets/grocery/meal_preview_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
 
@@ -36,6 +39,9 @@ class ScreenMeals extends ConsumerStatefulWidget {
 class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   // The "instance variables" managed in this state
   bool _isInit = true;
+  final mealDb = TheMealDB();
+
+  final List<Meal> _meals = [];
 
   ////////////////////////////////////////////////////////////////
   // Runs the following code once upon initialization
@@ -53,6 +59,10 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   @override
   void initState() {
     super.initState();
+
+    mealDb.randomMeal().then((r) {
+      _addMeal(r);
+    });
   }
 
   ////////////////////////////////////////////////////////////////
@@ -60,11 +70,18 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   ////////////////////////////////////////////////////////////////
   Future<void> _init() async {}
 
+  void _addMeal(Meal m) {
+    setState(() {
+      _meals.add(m);
+    });
+  }
+
   //////////////////////////////////////////////////////////////////////////
   // Primary Flutter method overridden which describes the layout and bindings for this widget.
   //////////////////////////////////////////////////////////////////////////
   @override
   Widget build(BuildContext context) {
+
     // Return the scaffold
     return Scaffold(
       floatingActionButton: FloatingActionButton(
@@ -90,18 +107,31 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
             ),
             const SizedBox(height: 16),
             Expanded(
-              child: Row(
-                mainAxisAlignment: .spaceBetween,
-                spacing: 4,
-                children: [
-                  Card(child: Text('M')),
-                  Card(child: Text('Tu')),
-                  Card(child: Text('W')),
-                  Card(child: Text('Th')),
-                  Card(child: Text('F')),
-                  Card(child: Text('Sa')),
-                  Card(child: Text('Su')),
-                ],
+              child: Card(
+                child: Row(
+                  mainAxisAlignment: .spaceEvenly,
+                  children: [
+                    Text('M', style: Theme.of(context).textTheme.headlineSmall),
+                    Text(
+                      'Tu',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    Text('W', style: Theme.of(context).textTheme.headlineSmall),
+                    Text(
+                      'Th',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    Text('F', style: Theme.of(context).textTheme.headlineSmall),
+                    Text(
+                      'Sa',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                    Text(
+                      'Su',
+                      style: Theme.of(context).textTheme.headlineSmall,
+                    ),
+                  ],
+                ),
               ),
             ),
             Expanded(
@@ -113,7 +143,14 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
                 ],
               ),
             ),
-            Expanded(flex: 4, child: Text('Meal list')),
+            Expanded(
+              flex: 4,
+              child: SingleChildScrollView(
+                child: Column(
+                  children: _meals.map((m) => MealPreviewTile(mealInfo: m)).toList(),
+                ),
+              ),
+            ),
             ElevatedButton(
               child: Text('Add # ingredients'),
               onPressed: () {
