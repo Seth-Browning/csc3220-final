@@ -23,3 +23,5 @@ Stream<QuerySnapshot> groceryStream = FirebaseFirestore.instance
     .doc(_userId)
     .collection('groceryItems')
     .snapshots();
+
+Stream<QuerySnapshot> meals = FirebaseFirestore.instance.collection('users').doc(_userId).collection('meals').snapshots();

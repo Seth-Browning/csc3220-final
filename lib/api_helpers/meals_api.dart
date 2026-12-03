@@ -16,7 +16,19 @@ class TheMealDB {
 
   }
 
-  Future<dynamic> mealDetails(String mealIdString) async {}
+  Future<dynamic> mealDetails(String mealIdString) async {
+    final url = Uri.parse('${baseUrl}lookup.php?i=$mealIdString');
+    final response = await http.get(url);
+
+    final parsedResponse = _handleResponse(response);
+    if (parsedResponse == null) throw Exception('Null response');
+
+    if (parsedResponse['meals'] == null) throw Exception('Id doesn\'t exist');
+
+    final mealJson = parsedResponse['meals'][0];
+    final ingredientMeasures = _ingredientMeasures(mealJson);
+    return Meal.fromJson(mealJson, ingredientMeasures);
+  }
 
   Future<Meal> randomMeal() async {
     final url = Uri.parse('${baseUrl}random.php');
@@ -31,29 +43,8 @@ class TheMealDB {
     print('mealJson');
     print(mealJson);
     
-    final Map<String, String> ingredientMeasures = Map<String, String>();
-    for (int i = 1; i <= 20; i++) {
-      final ingredient = mealJson['strIngredient$i'];
-      final measure = mealJson['strMeasure$i'];
-      if (ingredient == null) continue;
-
-      ingredientMeasures[ingredient] = measure;
-    }
-
-    return Meal(
-      meal: mealJson['strMeal'],
-      category: mealJson['strCategory'] ?? '',
-      area: mealJson['strArea'] ?? '',
-      country: mealJson['strCountry'] ?? '',
-      instructions: mealJson['strInstructions'],
-      thumbnailUrl: mealJson['strMealThumb'] ?? '',
-      tags: mealJson['strTags'] ?? '',
-      youtubeVideo: mealJson['strYoutube'] ?? '',
-      ingredientsAndMeasures: ingredientMeasures
-    );
-
-
-    throw Exception('Not implemented');
+    final ingredientMeasures = _ingredientMeasures(mealJson);
+    return Meal.fromJson(mealJson, ingredientMeasures);
   }
 
   Future<dynamic> categories() async {}
@@ -76,6 +67,18 @@ class TheMealDB {
     }
 
     throw Exception('API Error: ${response.statusCode} - ${response.body}');
+  }
+
+  Map<String, String> _ingredientMeasures(dynamic mealJson) {
+    final Map<String, String> ingredientMeasures = Map<String, String>();
+    for (int i = 1; i <= 20; i++) {
+      final ingredient = mealJson['strIngredient$i'];
+      final measure = mealJson['strMeasure$i'];
+      if (ingredient == null) continue;
+
+      ingredientMeasures[ingredient] = measure;
+    }
+    return ingredientMeasures;
   }
 
 }

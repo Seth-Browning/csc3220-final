@@ -14,7 +14,9 @@
 import 'dart:async';
 
 // Flutter external package imports
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:csc322_starter_app/api_helpers/meals_api.dart';
+import 'package:csc322_starter_app/db_helpers/items.dart';
 import 'package:csc322_starter_app/models/meal.dart';
 import 'package:csc322_starter_app/widgets/grocery/meal_preview_tile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -59,22 +61,12 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   @override
   void initState() {
     super.initState();
-
-    mealDb.randomMeal().then((r) {
-      _addMeal(r);
-    });
   }
 
   ////////////////////////////////////////////////////////////////
   // Initializes state variables and resources
   ////////////////////////////////////////////////////////////////
   Future<void> _init() async {}
-
-  void _addMeal(Meal m) {
-    setState(() {
-      _meals.add(m);
-    });
-  }
 
   //////////////////////////////////////////////////////////////////////////
   // Primary Flutter method overridden which describes the layout and bindings for this widget.
@@ -145,10 +137,24 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
             ),
             Expanded(
               flex: 4,
-              child: SingleChildScrollView(
-                child: Column(
-                  children: _meals.map((m) => MealPreviewTile(mealInfo: m)).toList(),
-                ),
+              child: StreamBuilder<QuerySnapshot>(
+                stream: meals,
+                builder: (context, snapshot) {
+                  if (snapshot.hasError) {
+                    return const Text('Something went wrong');
+                  }
+
+                  if (!snapshot.hasData) {
+                    return const CircularProgressIndicator();
+                  }
+
+                  final items = snapshot.data!.docs;
+
+                  return ListView.builder(itemCount: items.length, itemBuilder: (context, index) {
+                    final item = items[index].data() as Map<String, dynamic>;
+                    return Text(item['id']);
+                  });
+                }
               ),
             ),
             ElevatedButton(
