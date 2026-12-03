@@ -16,6 +16,7 @@ import 'dart:math';
 
 // Flutter external package imports
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:csc322_starter_app/api_helpers/meals_api.dart';
 import 'package:csc322_starter_app/db_helpers/items.dart';
 import 'package:csc322_starter_app/screens/general/add_grocery_item_bottom.dart';
 import 'package:csc322_starter_app/widgets/grocery/grocery_item_tile.dart';
@@ -46,6 +47,8 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
 
   final _formKey = GlobalKey<FormState>();
   final _searchController = TextEditingController();
+  
+  final mealDb = TheMealDB();
 
   ////////////////////////////////////////////////////////////////
   // Runs the following code once upon initialization
