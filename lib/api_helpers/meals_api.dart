@@ -26,8 +26,8 @@ class TheMealDB {
     if (parsedResponse['meals'] == null) throw Exception('Id doesn\'t exist');
 
     final mealJson = parsedResponse['meals'][0];
-    final ingredientMeasures = _ingredientMeasures(mealJson);
-    return Meal.fromJson(mealJson, ingredientMeasures);
+    //final ingredientMeasures = _ingredientMeasures(mealJson);
+    return Meal.fromJson(mealJson);
   }
 
   Future<Meal> randomMeal() async {
@@ -43,8 +43,8 @@ class TheMealDB {
     print('mealJson');
     print(mealJson);
     
-    final ingredientMeasures = _ingredientMeasures(mealJson);
-    return Meal.fromJson(mealJson, ingredientMeasures);
+    //final ingredientMeasures = _ingredientMeasures(mealJson);
+    return Meal.fromJson(mealJson);
   }
 
   Future<dynamic> categories() async {}

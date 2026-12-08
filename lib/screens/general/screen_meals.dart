@@ -19,8 +19,12 @@ import 'package:csc322_starter_app/api_helpers/meals_api.dart';
 import 'package:csc322_starter_app/db_helpers/items.dart';
 import 'package:csc322_starter_app/models/meal.dart';
 import 'package:csc322_starter_app/widgets/grocery/meal_preview_tile.dart';
+import 'package:csc322_starter_app/widgets/grocery/meals_calendar.dart';
+import 'package:date_picker_timeline/date_picker_timeline.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
+import 'package:table_calendar/table_calendar.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 // App relative file imports
 import '../../util/message_display/snackbar.dart';
@@ -44,6 +48,9 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   final mealDb = TheMealDB();
 
   final List<Meal> _meals = [];
+  DateTime lowestDateSelected = DateTime.now();
+  DateTime highestDateSelected = DateTime.now().add(Duration(days: 7));
+  late Stream<QuerySnapshot> mealPlansInRange;
 
   ////////////////////////////////////////////////////////////////
   // Runs the following code once upon initialization
@@ -61,6 +68,11 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   @override
   void initState() {
     super.initState();
+
+    mealPlansInRange = mealPlanStreamInRange(
+      lowestDateSelected,
+      highestDateSelected,
+    );
   }
 
   ////////////////////////////////////////////////////////////////
@@ -73,15 +85,21 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   //////////////////////////////////////////////////////////////////////////
   @override
   Widget build(BuildContext context) {
+    int currentDate = DateTime.now().weekday;
+    final styleNotSelected = Theme.of(context).textTheme.headlineSmall;
+    final styleSelected = Theme.of(context).textTheme.headlineSmall!
+        .copyWith(color: Colors.green);
+
     // Return the scaffold
     return Scaffold(
       floatingActionButton: FloatingActionButton(
         shape: ShapeBorder.lerp(CircleBorder(), StadiumBorder(), 0.5),
-        onPressed: () => Snackbar.show(
-          SnackbarDisplayType.SB_INFO,
-          'You clicked the floating button on the alternate screen!',
-          context,
-        ),
+        onPressed: () {
+          showModalBottomSheet(
+            context: context,
+            builder: (sheetContext) => MealsCalendar(),
+          );
+        },
         splashColor: Theme.of(context).primaryColor,
         child: Icon(Icons.add),
       ),
@@ -99,27 +117,16 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
             const SizedBox(height: 16),
             Expanded(
               child: Card(
-                child: Row(
-                  mainAxisAlignment: .spaceEvenly,
+                margin: EdgeInsets.all(4),
+                surfaceTintColor: Theme.of(context).colorScheme.inversePrimary,
+                child: Column(
                   children: [
-                    Text('M', style: Theme.of(context).textTheme.headlineSmall),
-                    Text(
-                      'Tu',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    Text('W', style: Theme.of(context).textTheme.headlineSmall),
-                    Text(
-                      'Th',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    Text('F', style: Theme.of(context).textTheme.headlineSmall),
-                    Text(
-                      'Sa',
-                      style: Theme.of(context).textTheme.headlineSmall,
-                    ),
-                    Text(
-                      'Su',
-                      style: Theme.of(context).textTheme.headlineSmall,
+                    DatePicker(
+                      DateTime.now(),
+                      width: 50,
+                      initialSelectedDate: DateTime.now(),
+                      daysCount: 7,
+                      selectionColor: Theme.of(context).colorScheme.secondary,
                     ),
                   ],
                 ),
@@ -134,10 +141,51 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
                 ],
               ),
             ),
+            // Expanded(
+            //   flex: 4,
+            //   child: StreamBuilder<QuerySnapshot>(
+            //     stream: meals,
+            //     builder: (context, snapshot) {
+            //       if (snapshot.hasError) {
+            //         return const Text('Something went wrong');
+            //       }
+
+            //       if (!snapshot.hasData) {
+            //         return const CircularProgressIndicator();
+            //       }
+
+            //       final items = snapshot.data!.docs;
+
+            //       return ListView.builder(
+            //         itemCount: items.length,
+            //         itemBuilder: (context, index) {
+            //           final item = items[index].data() as Map<String, dynamic>;
+            //           return MealPreviewTile(
+            //             mealInfo: Meal(
+            //               id: item['id'],
+            //               meal: item['meal'],
+            //               category: item['category'],
+            //               area: item['area'],
+            //               country: item['country'],
+            //               instructions: item['instructions'],
+            //               thumbnailUrl: item['thumbnail'],
+            //               tags: item['tags'],
+            //               youtubeVideo: item['youtube'],
+            //               ingredientsAndMeasures:
+            //                   (item['ingredients'] as Map<String, dynamic>).map(
+            //                     (s, d) => MapEntry(s, d.toString()),
+            //                   ),
+            //             ),
+            //           );
+            //         },
+            //       );
+            //     },
+            //   ),
+            // ),
             Expanded(
               flex: 4,
-              child: StreamBuilder<QuerySnapshot>(
-                stream: meals,
+              child: StreamBuilder<List<Map<String, dynamic>>>(
+                stream: mealsWithIds,
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
                     return const Text('Something went wrong');
@@ -147,31 +195,21 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
                     return const CircularProgressIndicator();
                   }
 
-                  final items = snapshot.data!.docs;
+                  final items = snapshot.data;
+                  //print(items![0].toString());
+                  if (items == null) {
+                    return Text('No Meals');
+                  }
 
                   return ListView.builder(
                     itemCount: items.length,
                     itemBuilder: (context, index) {
-                      final item = items[index].data() as Map<String, dynamic>;
-                      return MealPreviewTile(
-                        mealInfo: Meal(
-                          id: item['id'],
-                          meal: item['meal'],
-                          category: item['category'],
-                          area: item['area'],
-                          country: item['country'],
-                          instructions: item['instructions'],
-                          thumbnailUrl: item['thumbnail'],
-                          tags: item['tags'],
-                          youtubeVideo: item['youtube'],
-                          ingredientsAndMeasures:
-                              (item['ingredients'] as Map<String, dynamic>).map(
-                                (s, d) => MapEntry(s, d.toString()),
-                              ),
-                        ),
-                      );
+                      final m = Meal.fromJson(items[index]);
+                      return MealPreviewTile(mealInfo: m);
                     },
                   );
+
+                  return Text("a");
                 },
               ),
             ),

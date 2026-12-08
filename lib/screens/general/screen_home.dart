@@ -84,11 +84,10 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
       floatingActionButton: FloatingActionButton(
         shape: ShapeBorder.lerp(CircleBorder(), StadiumBorder(), 0.5),
         onPressed: () {
-          ref.read(providerPrimaryBottomNavTabIndex.notifier).pushScreen(ScreenSearchMeals());
-
-          // showModalBottomSheet(context: context, builder: (sheetContext) {
-          //   return AddGroceryItemBottom(sheetContext: sheetContext);
-          // });
+          
+          showModalBottomSheet(context: context, builder: (sheetContext) {
+            return AddGroceryItemBottom(sheetContext: sheetContext);
+          });
         },
         splashColor: Theme.of(context).primaryColor,
         child: Icon(Icons.add),

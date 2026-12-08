@@ -29,4 +29,7 @@ class CustomColors {
   static const Color primaryBackgroundDarkMode = Color.fromARGB(255, 33, 33, 33);
   static const Color primaryNavBarLightMode = Color(0xFF8eaa99);
   static const Color primaryNavBarDarkMode = Color.fromARGB(255, 68, 68, 68);
+
+  static const Color primaryLightMode = Color.fromARGB(255, 122, 180, 115);
+  static const Color secondaryLightMode = Color.fromARGB(255, 60, 21, 24);
 }
