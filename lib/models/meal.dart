@@ -26,7 +26,7 @@ class Meal {
     this.mealDocumentId
   });
 
-  factory Meal.fromJson(Map<String, dynamic> json
+  factory Meal.fromFirebaseJson(Map<String, dynamic> json
     //, Map<String, String> ingredientsAndMeasures
   ) {
     final ingredients = (json['ingredients'] as Map<String, dynamic>).map((s, d) => MapEntry(s, d.toString()));
@@ -43,6 +43,21 @@ class Meal {
       tags: json['tags'] ?? '',
       youtubeVideo: json['youtube'] ?? '',
       ingredientsAndMeasures: ingredients,
+    );
+  }
+
+  factory Meal.fromMealDBJson(Map<String, dynamic> json, Map<String, String> ingredientsAndMeasures) {
+    return Meal(
+      mealDatabaseId: json['idMeal'],
+      meal: json['strMeal'],
+      category: json['strCategory'] ?? '',
+      area: json['strArea'] ?? '',
+      country: json['strCountry'] ?? '',
+      instructions: json['strInstructions'],
+      thumbnailUrl: json['strMealThumb'] ?? '',
+      tags: json['strTags'] ?? '',
+      youtubeVideo: json['strYoutube'] ?? '',
+      ingredientsAndMeasures: ingredientsAndMeasures
     );
   }
 }

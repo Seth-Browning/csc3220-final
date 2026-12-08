@@ -12,11 +12,19 @@ enum ImageSize {
 class TheMealDB {
   static const String baseUrl = 'https://themealdb.com/api/json/v1/1/';
 
-  Future<dynamic> getMealByName(String mealName) async {
+  static Future<dynamic> getMealsByName(String mealName) async {
+    final url = Uri.parse('${baseUrl}search.php?s=${mealName}');
+    final response = await http.get(url);
 
+    final parsedResponse = _handleResponse(response);
+    if (parsedResponse == null) return [];
+    if (parsedResponse['meals'] == null) return [];
+
+    final mealJson = parsedResponse['meals'] as List<dynamic>;
+    return mealJson.map((m) => Meal.fromMealDBJson(m, _ingredientMeasures(m))).toList();
   }
 
-  Future<dynamic> mealDetails(String mealIdString) async {
+  static Future<dynamic> mealDetails(String mealIdString) async {
     final url = Uri.parse('${baseUrl}lookup.php?i=$mealIdString');
     final response = await http.get(url);
 
@@ -27,10 +35,10 @@ class TheMealDB {
 
     final mealJson = parsedResponse['meals'][0];
     //final ingredientMeasures = _ingredientMeasures(mealJson);
-    return Meal.fromJson(mealJson);
+    return Meal.fromMealDBJson(mealJson, _ingredientMeasures(mealJson));
   }
 
-  Future<Meal> randomMeal() async {
+  static Future<Meal> randomMeal() async {
     final url = Uri.parse('${baseUrl}random.php');
     final response = await http.get(url);
 
@@ -44,23 +52,37 @@ class TheMealDB {
     print(mealJson);
     
     //final ingredientMeasures = _ingredientMeasures(mealJson);
-    return Meal.fromJson(mealJson);
+    return Meal.fromMealDBJson(mealJson, _ingredientMeasures(mealJson));
   }
 
-  Future<dynamic> categories() async {}
+  static Future<dynamic> filterByFirstLetter(String firstLetter) async {
+    final url = Uri.parse('${baseUrl}search.php?f=${firstLetter}');
+    final response = await http.get(url);
 
-  Future<dynamic> listCategories() async {}
-  Future<dynamic> listAreas() async {}
-  Future<dynamic> listIngredients() async {}
+    final parsedResponse = _handleResponse(response);
+    if (parsedResponse == null) return [];
+    if (parsedResponse['meals'] == null || parsedResponse['meals'] == 'no data found') return [];
 
-  Future<dynamic> filterByMainIngredient(String mainIngredient) async {}
-  Future<dynamic> filterByCategory(String category) async {}
-  Future<dynamic> filterByArea(String area) async {}
+    final mealJson = parsedResponse['meals'] as List<dynamic>;
+    return mealJson.map((m) => Meal.fromMealDBJson(m, _ingredientMeasures(m))).toList();
+  }
 
-  Future<dynamic> mealThumbnail() async {}
-  Future<dynamic> ingredientThumbnail() async {}
+  /// Gets the ids of meals that have the main ingredient
+  ///
+  ///
+  static Future<dynamic> filterByMainIngredient(String mainIngredient) async {
+    final url = Uri.parse('${baseUrl}filter.php?i=${mainIngredient}');
+    final response = await http.get(url);
 
-  dynamic _handleResponse(http.Response response) {
+    final parsedResponse = _handleResponse(response);
+    if (parsedResponse == null) return [];
+    if (parsedResponse['meals'] == null) return [];
+
+    final mealJson = parsedResponse['meals'] as List<dynamic>;
+    return mealJson.map((m) => m['idMeal']).toList();
+  }
+
+  static dynamic _handleResponse(http.Response response) {
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.body.isEmpty) return null;
       return jsonDecode(response.body);
@@ -69,7 +91,7 @@ class TheMealDB {
     throw Exception('API Error: ${response.statusCode} - ${response.body}');
   }
 
-  Map<String, String> _ingredientMeasures(dynamic mealJson) {
+  static Map<String, String> _ingredientMeasures(dynamic mealJson) {
     final Map<String, String> ingredientMeasures = Map<String, String>();
     for (int i = 1; i <= 20; i++) {
       final ingredient = mealJson['strIngredient$i'];

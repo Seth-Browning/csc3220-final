@@ -18,8 +18,10 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:csc322_starter_app/api_helpers/meals_api.dart';
 import 'package:csc322_starter_app/db_helpers/items.dart';
 import 'package:csc322_starter_app/models/meal.dart';
+import 'package:csc322_starter_app/screens/general/screen_search_meals.dart';
 import 'package:csc322_starter_app/widgets/grocery/meal_preview_tile.dart';
 import 'package:csc322_starter_app/widgets/grocery/meals_calendar.dart';
+import 'package:csc322_starter_app/widgets/navigation/widget_primary_scaffold.dart';
 import 'package:date_picker_timeline/date_picker_timeline.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
@@ -137,7 +139,9 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
                 mainAxisAlignment: .spaceBetween,
                 children: [
                   Text('This week\'s dinners.'),
-                  TextButton(onPressed: () {}, child: Text('Browse All')),
+                  TextButton(onPressed: () {
+                    ref.read(providerPrimaryBottomNavTabIndex.notifier).pushScreen(ScreenSearchMeals());
+                  }, child: Text('Browse All')),
                 ],
               ),
             ),
@@ -204,7 +208,7 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
                   return ListView.builder(
                     itemCount: items.length,
                     itemBuilder: (context, index) {
-                      final m = Meal.fromJson(items[index]);
+                      final m = Meal.fromFirebaseJson(items[index]);
                       return MealPreviewTile(mealInfo: m);
                     },
                   );
