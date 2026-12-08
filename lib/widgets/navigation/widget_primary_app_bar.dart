@@ -61,7 +61,8 @@ class _PrimaryAppBar extends ConsumerState<WidgetPrimaryAppBar> {
     }
 
     // Now initialized; run super method
-    _isInit = false;    super.didChangeDependencies();
+    _isInit = false;    
+    super.didChangeDependencies();
   }
 
   ////////////////////////////////////////////////////////////////

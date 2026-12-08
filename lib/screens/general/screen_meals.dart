@@ -164,7 +164,10 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
                           thumbnailUrl: item['thumbnail'],
                           tags: item['tags'],
                           youtubeVideo: item['youtube'],
-                          ingredientsAndMeasures: {'soy sauce': '3/4 cup', 'water': '1/2 cup'},
+                          ingredientsAndMeasures:
+                              (item['ingredients'] as Map<String, dynamic>).map(
+                                (s, d) => MapEntry(s, d.toString()),
+                              ),
                         ),
                       );
                     },

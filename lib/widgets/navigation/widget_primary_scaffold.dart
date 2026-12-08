@@ -12,6 +12,8 @@
 
 // Flutter external package imports
 import 'package:csc322_starter_app/screens/general/screen_repeats.dart';
+import 'package:csc322_starter_app/structures/stack.dart';
+import 'package:csc322_starter_app/widgets/navigation/navigation_entry.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -26,14 +28,30 @@ import '../../main.dart';
 //////////////////////////////////////////////////////////////////////////
 // Localized provider for the current tab index
 //////////////////////////////////////////////////////////////////////////
-class PrimaryBottomNavTabIndex extends Notifier<int> {
+class PrimaryBottomNavTabIndex extends Notifier<DataStack<Widget>> {
   @override
-  int build() => 0;
+  DataStack<Widget> build() {
+    return DataStack<Widget>().push(ScreenHome());
+  }
 
-  void selectTab(int index) => state = index;
+  void selectTab(Widget screen) => state = DataStack<Widget>().push(screen);
+  void pushScreen(Widget screen) => state = state.push(screen);
+  void popScreen(Widget screen) {
+    if (state.isEmpty) {
+      state = state.push(ScreenHome());
+    }
+
+    state.pop();
+    if (state.isEmpty) {
+      state = state.push(ScreenHome());
+    }
+  }
 }
 
-final providerPrimaryBottomNavTabIndex = NotifierProvider<PrimaryBottomNavTabIndex, int>(PrimaryBottomNavTabIndex.new);
+final providerPrimaryBottomNavTabIndex =
+    NotifierProvider<PrimaryBottomNavTabIndex, DataStack<Widget>>(
+      PrimaryBottomNavTabIndex.new,
+    );
 
 //////////////////////////////////////////////////////////////////////////
 // StateFUL widget which manages state. Simply initializes the
@@ -46,7 +64,8 @@ class WidgetPrimaryScaffold extends ConsumerStatefulWidget {
 
   @override
   // ignore: library_private_types_in_public_api
-  ConsumerState<WidgetPrimaryScaffold> createState() => _WidgetPrimaryScaffoldState();
+  ConsumerState<WidgetPrimaryScaffold> createState() =>
+      _WidgetPrimaryScaffoldState();
 }
 
 //////////////////////////////////////////////////////////////////////////
@@ -61,9 +80,48 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
   late Image shareImageDarkUnfocused;
   CupertinoTabController controller = CupertinoTabController();
 
+  final DataStack<Widget> pageStack = DataStack<Widget>();
+  final NavigationAssistant navAssist = NavigationAssistant(
+    defaultBottomBarIndex: 0,
+  );
+
   @override
   void initState() {
     super.initState();
+    pageStack.push(ScreenHome());
+    navAssist.register(
+      BottomBarNavigationEntry(
+        identifier: 'home',
+        appBarTitle: Text('Home'),
+        screenToDisplay: ScreenHome(),
+        bottomBarIndex: 0,
+        label: 'Home',
+        activeIcon: Icon(Icons.home),
+        icon: Icon(Icons.home),
+      ),
+    );
+    navAssist.register(
+      BottomBarNavigationEntry(
+        identifier: 'meals',
+        appBarTitle: Text('Meals'),
+        screenToDisplay: ScreenMeals(),
+        bottomBarIndex: 1,
+        label: 'Meals',
+        activeIcon: Icon(Icons.rice_bowl),
+        icon: Icon(Icons.rice_bowl_outlined),
+      ),
+    );
+    navAssist.register(
+      BottomBarNavigationEntry(
+        identifier: 'repeats',
+        appBarTitle: Text('Repeats'),
+        screenToDisplay: ScreenRepeats(),
+        bottomBarIndex: 2,
+        label: 'Repeats',
+        activeIcon: Icon(Icons.repeat),
+        icon: Icon(Icons.repeat),
+      ),
+    );
   }
 
   ////////////////////////////////////////////////////////////////////////
@@ -98,15 +156,33 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
       // Edit-style options
       //////////////////////////////////////////////////////////
       PopupMenuItem(
-        child: Row(children: [Icon(Icons.share, size: 25), SizedBox(width: 10), Text("Share")]),
+        child: Row(
+          children: [
+            Icon(Icons.share, size: 25),
+            SizedBox(width: 10),
+            Text("Share"),
+          ],
+        ),
         value: "Share",
       ),
       PopupMenuItem(
-        child: Row(children: [Icon(Icons.edit, size: 25), SizedBox(width: 10), Text("Rename")]),
+        child: Row(
+          children: [
+            Icon(Icons.edit, size: 25),
+            SizedBox(width: 10),
+            Text("Rename"),
+          ],
+        ),
         value: "Rename",
       ),
       PopupMenuItem(
-        child: Row(children: [Icon(Icons.delete, size: 25), SizedBox(width: 10), Text("Delete")]),
+        child: Row(
+          children: [
+            Icon(Icons.delete, size: 25),
+            SizedBox(width: 10),
+            Text("Delete"),
+          ],
+        ),
         value: "Delete",
       ),
     ];
@@ -159,27 +235,56 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
   @override
   Widget build(BuildContext context) {
     // Get providers
-    final currentTabIndex = ref.watch(providerPrimaryBottomNavTabIndex);
+    final appStack = ref.watch(providerPrimaryBottomNavTabIndex);
+    final current = appStack.peek;
+
+    final currentBottomBar = navAssist.getCurrentlySelectedBottomBarEntry!;
 
     // Return the scaffold
     return Scaffold(
       appBar: WidgetPrimaryAppBar(
         // Add a plus icon followed by the 3-dots vertical icon on the right
-        actionButtons: _getAppBarActions(currentTabIndex),
-        title: _getAppBarTitle(currentTabIndex),
+        actionButtons: currentBottomBar.appBarActions,
+        title: currentBottomBar.appBarTitle,
       ),
       drawer: WidgetAppDrawer(),
-      body: _getScreenToDisplay(currentTabIndex),
+      body: current,
       bottomNavigationBar: BottomNavigationBar(
-        currentIndex: currentTabIndex,
+        currentIndex: currentBottomBar.bottomBarIndex,
         onTap: (index) {
-          ref.read(providerPrimaryBottomNavTabIndex.notifier).selectTab(index);
+          navAssist.changeBottomBarIndex(index);
+          ref
+              .read(providerPrimaryBottomNavTabIndex.notifier)
+              .selectTab(
+                navAssist.getCurrentlySelectedBottomBarEntry!.screenToDisplay,
+              );
         },
-        items: [
-          BottomNavigationBarItem(label: "Home", activeIcon: Icon(Icons.home), icon: Icon(Icons.home)),
-          BottomNavigationBarItem(label: "Meals", activeIcon: Icon(Icons.business), icon: Icon(Icons.business)),
-          BottomNavigationBarItem(label: "Repeats", activeIcon: Icon(Icons.repeat), icon: Icon(Icons.repeat)),
-        ],
+        items: navAssist.bottomBarEntries
+            .map(
+              (ent) => BottomNavigationBarItem(
+                label: ent.label,
+                activeIcon: ent.activeIcon,
+                icon: ent.icon,
+              ),
+            )
+            .toList(),
+        // items: [
+        //   BottomNavigationBarItem(
+        //     label: "Home",
+        //     activeIcon: Icon(Icons.home),
+        //     icon: Icon(Icons.home),
+        //   ),
+        //   BottomNavigationBarItem(
+        //     label: "Meals",
+        //     activeIcon: Icon(Icons.business),
+        //     icon: Icon(Icons.business),
+        //   ),
+        //   BottomNavigationBarItem(
+        //     label: "Repeats",
+        //     activeIcon: Icon(Icons.repeat),
+        //     icon: Icon(Icons.repeat),
+        //   ),
+        // ],
       ),
     );
   }

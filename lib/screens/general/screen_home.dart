@@ -125,11 +125,11 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                         title: Text('Meals'),
                         trailing: Icon(Icons.navigate_next),
                         onTap: () {
-                          ref
-                              .read(providerPrimaryBottomNavTabIndex.notifier)
-                              .selectTab(
-                                BottomNavSelection.MEALS_SCREEN.index,
-                              );
+                          // ref
+                          //     .read(providerPrimaryBottomNavTabIndex.notifier)
+                          //     .selectTab(
+                          //       BottomNavSelection.MEALS_SCREEN.index,
+                          //     );
                         },
                       ),
                     ),
@@ -140,11 +140,11 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                         title: Text('Repeats'),
                         trailing: Icon(Icons.navigate_next),
                         onTap: () {
-                          ref
-                              .read(providerPrimaryBottomNavTabIndex.notifier)
-                              .selectTab(
-                                BottomNavSelection.REPEATS_SCREEN.index,
-                              );
+                          // ref
+                          //     .read(providerPrimaryBottomNavTabIndex.notifier)
+                          //     .selectTab(
+                          //       BottomNavSelection.REPEATS_SCREEN.index,
+                          //     );
                         },
                       ),
                     ),
