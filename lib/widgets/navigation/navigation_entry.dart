@@ -34,8 +34,8 @@ class BottomBarNavigationEntry extends NavigationEntry {
 
 class NavigationAssistant {
   final List<NavigationEntry> _entries = [];
+  final int _defaultBottomBarIndex;
   int _selectedBottomBarIndex;
-  int _defaultBottomBarIndex;
 
   NavigationAssistant({required this._defaultBottomBarIndex}) : _selectedBottomBarIndex = _defaultBottomBarIndex;
 
@@ -57,15 +57,15 @@ class NavigationAssistant {
   }
 
   void changeBottomBarIndex(int newIndex) {
-    if (!_entries.whereType<BottomBarNavigationEntry>().any((e) => e.bottomBarIndex == newIndex)) return;
+    if (!_entries.whereType<BottomBarNavigationEntry>().any((e) => e.bottomBarIndex == newIndex)) {
+      _selectedBottomBarIndex = _defaultBottomBarIndex;
+    }
 
     _selectedBottomBarIndex = newIndex;
   }
 
-  BottomBarNavigationEntry? get getCurrentlySelectedBottomBarEntry {
-    if (_selectedBottomBarIndex == null) return null;
-
-    return _entries.whereType<BottomBarNavigationEntry>().firstWhere((ent) => ent.bottomBarIndex == _selectedBottomBarIndex!);
+  BottomBarNavigationEntry get getCurrentlySelectedBottomBarEntry {
+    return _entries.whereType<BottomBarNavigationEntry>().firstWhere((ent) => ent.bottomBarIndex == _selectedBottomBarIndex);
   }
 
   List<BottomBarNavigationEntry> get bottomBarEntries => _entries.whereType<BottomBarNavigationEntry>().toList();

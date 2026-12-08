@@ -23,33 +23,30 @@ import '../../screens/general/screen_meals.dart';
 import '../../screens/general/screen_home.dart';
 import 'widget_primary_app_bar.dart';
 import 'widget_app_drawer.dart';
-import '../../main.dart';
+// import '../../main.dart';
 
 //////////////////////////////////////////////////////////////////////////
 // Localized provider for the current tab index
 //////////////////////////////////////////////////////////////////////////
-class PrimaryBottomNavTabIndex extends Notifier<DataStack<Widget>> {
+class PrimaryBottomNavTabIndex extends Notifier<List<Widget>> {
   @override
-  DataStack<Widget> build() {
-    return DataStack<Widget>().push(ScreenHome());
+  List<Widget> build() {
+    return [ScreenHome()];
   }
 
-  void selectTab(Widget screen) => state = DataStack<Widget>().push(screen);
-  void pushScreen(Widget screen) => state = state.push(screen);
-  void popScreen(Widget screen) {
-    if (state.isEmpty) {
-      state = state.push(ScreenHome());
-    }
+  void selectTab(Widget screen) => state = [screen];
+  void pushScreen(Widget screen) {
+    state = [...state, screen];
+  }
+  void popScreen() {
+    if (state.length <= 1) return;
 
-    state.pop();
-    if (state.isEmpty) {
-      state = state.push(ScreenHome());
-    }
+    state = state.sublist(0, state.length - 1);
   }
 }
 
 final providerPrimaryBottomNavTabIndex =
-    NotifierProvider<PrimaryBottomNavTabIndex, DataStack<Widget>>(
+    NotifierProvider<PrimaryBottomNavTabIndex, List<Widget>>(
       PrimaryBottomNavTabIndex.new,
     );
 
@@ -60,7 +57,7 @@ final providerPrimaryBottomNavTabIndex =
 class WidgetPrimaryScaffold extends ConsumerStatefulWidget {
   static const routeName = "/home";
 
-  const WidgetPrimaryScaffold({Key? key}) : super(key: key);
+  const WidgetPrimaryScaffold({super.key});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -148,87 +145,6 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
   }
 
   ////////////////////////////////////////////////////////////////
-  // Describes menu options for the chat screen
-  ////////////////////////////////////////////////////////////////
-  List<PopupMenuEntry<String>> _getMenu() {
-    return <PopupMenuEntry<String>>[
-      //////////////////////////////////////////////////////////
-      // Edit-style options
-      //////////////////////////////////////////////////////////
-      PopupMenuItem(
-        child: Row(
-          children: [
-            Icon(Icons.share, size: 25),
-            SizedBox(width: 10),
-            Text("Share"),
-          ],
-        ),
-        value: "Share",
-      ),
-      PopupMenuItem(
-        child: Row(
-          children: [
-            Icon(Icons.edit, size: 25),
-            SizedBox(width: 10),
-            Text("Rename"),
-          ],
-        ),
-        value: "Rename",
-      ),
-      PopupMenuItem(
-        child: Row(
-          children: [
-            Icon(Icons.delete, size: 25),
-            SizedBox(width: 10),
-            Text("Delete"),
-          ],
-        ),
-        value: "Delete",
-      ),
-    ];
-  }
-
-  ////////////////////////////////////////////////////////////////
-  // Takes in the current tab index and returns the appropriate
-  // screen to display.
-  ////////////////////////////////////////////////////////////////
-  Widget _getScreenToDisplay(int currentTabIndex) {
-    if (currentTabIndex == BottomNavSelection.HOME_SCREEN.index)
-      return ScreenHome();
-    else if (currentTabIndex == BottomNavSelection.MEALS_SCREEN.index)
-      return ScreenMeals();
-    else if (currentTabIndex == BottomNavSelection.REPEATS_SCREEN.index)
-      return ScreenRepeats();
-    else
-      return ScreenHome();
-  }
-
-  ////////////////////////////////////////////////////////////////
-  // Takes in the current tab index and returns the appropriate
-  // app bar widget to display.
-  ////////////////////////////////////////////////////////////////
-  Widget _getAppBarTitle(int currentTabIndex) {
-    if (currentTabIndex == BottomNavSelection.HOME_SCREEN.index)
-      return Text("Home");
-    else if (currentTabIndex == BottomNavSelection.REPEATS_SCREEN.index)
-      return Text('Repeats');
-    else
-      return Text("Meals");
-  }
-
-  ////////////////////////////////////////////////////////////////
-  // Takes in the current tab index and returns the appropriate
-  // actions to display in the app bar (right side).
-  ////////////////////////////////////////////////////////////////
-  List<Widget>? _getAppBarActions(int currentTabIndex) {
-    // Initialize the actions
-    List<Widget> actions = [];
-
-    // If not chat tab, return null (no actions)
-    return actions.isEmpty ? null : actions;
-  }
-
-  ////////////////////////////////////////////////////////////////
   // Primary Flutter method overriden which describes the layout
   // and bindings for this widget.
   ////////////////////////////////////////////////////////////////
@@ -236,9 +152,9 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
   Widget build(BuildContext context) {
     // Get providers
     final appStack = ref.watch(providerPrimaryBottomNavTabIndex);
-    final current = appStack.peek;
+    final current = appStack.last;
 
-    final currentBottomBar = navAssist.getCurrentlySelectedBottomBarEntry!;
+    final currentBottomBar = navAssist.getCurrentlySelectedBottomBarEntry;
 
     // Return the scaffold
     return Scaffold(
@@ -256,7 +172,7 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
           ref
               .read(providerPrimaryBottomNavTabIndex.notifier)
               .selectTab(
-                navAssist.getCurrentlySelectedBottomBarEntry!.screenToDisplay,
+                navAssist.getCurrentlySelectedBottomBarEntry.screenToDisplay,
               );
         },
         items: navAssist.bottomBarEntries

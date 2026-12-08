@@ -19,6 +19,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:csc322_starter_app/api_helpers/meals_api.dart';
 import 'package:csc322_starter_app/db_helpers/items.dart';
 import 'package:csc322_starter_app/screens/general/add_grocery_item_bottom.dart';
+import 'package:csc322_starter_app/screens/general/screen_search_meals.dart';
 import 'package:csc322_starter_app/widgets/grocery/grocery_item_tile.dart';
 import 'package:csc322_starter_app/widgets/navigation/widget_app_drawer.dart';
 import 'package:csc322_starter_app/widgets/navigation/widget_primary_scaffold.dart';
@@ -83,9 +84,11 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
       floatingActionButton: FloatingActionButton(
         shape: ShapeBorder.lerp(CircleBorder(), StadiumBorder(), 0.5),
         onPressed: () {
-          showModalBottomSheet(context: context, builder: (sheetContext) {
-            return AddGroceryItemBottom(sheetContext: sheetContext);
-          });
+          ref.read(providerPrimaryBottomNavTabIndex.notifier).pushScreen(ScreenSearchMeals());
+
+          // showModalBottomSheet(context: context, builder: (sheetContext) {
+          //   return AddGroceryItemBottom(sheetContext: sheetContext);
+          // });
         },
         splashColor: Theme.of(context).primaryColor,
         child: Icon(Icons.add),
