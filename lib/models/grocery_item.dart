@@ -3,7 +3,7 @@
 class GroceryItem {
   String _uid = "";
   String _itemName = "";
-  int _quantity = 0;
+  double _quantity = 0;
 
   GroceryItem(this._uid, this._itemName, this._quantity);
   GroceryItem.empty() {
@@ -20,9 +20,9 @@ class GroceryItem {
 
   set uid(String value) => _uid = value;
   set itemName(String value) => _itemName = value;
-  set quantity(int quantity) => _quantity = quantity;
+  set quantity(double quantity) => _quantity = quantity;
 
   String get uid => _uid;
   String get itemName => _itemName;
-  int get quantity => _quantity;
+  double get quantity => _quantity;
 }

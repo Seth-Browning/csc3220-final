@@ -10,7 +10,7 @@ class GroceryItemTile extends StatefulWidget {
   });
 
   final String itemName;
-  final int itemQuantity;
+  final num itemQuantity;
   final String quantityLabel;
   bool isChecked;
 
@@ -22,7 +22,7 @@ class _GroceryItemTileState extends State<GroceryItemTile> {
 
   bool _isChecked = false;
   late String _itemName;
-  late int _itemQuantity;
+  late num _itemQuantity;
   late String _quantityLabel;
 
   @override
@@ -45,7 +45,7 @@ class _GroceryItemTileState extends State<GroceryItemTile> {
     return Card(
       child: ListTile(
         title: Text(_itemName),
-        subtitle: Text('$_itemQuantity $_quantityLabel'),
+        subtitle: Text('${(_itemQuantity * 100).truncate() / 100.0} $_quantityLabel'),
         trailing: Checkbox(value: _isChecked, onChanged: (newValue) {
           if (newValue == null) return;
           setState(() {

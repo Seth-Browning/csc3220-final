@@ -19,6 +19,27 @@ Future<void> addGroceryItem(String name, int quantity, String unit) async {
       });
 }
 
+Future<void> addMultipleGroceryItems(List<Map<String, dynamic>> items) async {
+  final FirebaseFirestore firestore = FirebaseFirestore.instance;
+
+  final WriteBatch batch = firestore.batch();
+  final CollectionReference collection = firestore.collection('users').doc(_userId).collection('groceryItems');
+
+  for (final item in items) {
+    final DocumentReference docRef = collection.doc();
+    batch.set(docRef, {
+      'name': item['name'],
+      'quantity': item['quantity'],
+      'unit': item['unit'],
+      'isPurchased': false,
+      'createdAt': FieldValue.serverTimestamp(),
+      'source': 'meal',
+    });
+  }
+
+  await batch.commit();
+}
+
 Stream<QuerySnapshot> groceryStream = FirebaseFirestore.instance
     .collection('users')
     .doc(_userId)
