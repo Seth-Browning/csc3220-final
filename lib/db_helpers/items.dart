@@ -55,6 +55,15 @@ Future<void> setGroceryItemPurchaseState(
       .update({'isPurchased': isPurchased});
 }
 
+Future<void> deleteGroceryStoreItem(String documentId) async {
+  await FirebaseFirestore.instance
+      .collection('users')
+      .doc(_userId)
+      .collection('groceryItems')
+      .doc(documentId)
+      .delete();
+}
+
 Stream<List<Map<String, dynamic>>> groceryStream = FirebaseFirestore.instance
     .collection('users')
     .doc(_userId)

@@ -22,7 +22,6 @@ class GroceryItemTile extends StatefulWidget {
 }
 
 class _GroceryItemTileState extends State<GroceryItemTile> {
-
   bool _isChecked = false;
   late String _itemName;
   late num _itemQuantity;
@@ -47,17 +46,39 @@ class _GroceryItemTileState extends State<GroceryItemTile> {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
-        title: Text(_itemName),
-        subtitle: Text('${(_itemQuantity * 100).truncate() / 100.0} $_quantityLabel'),
-        trailing: Checkbox(value: _isChecked, onChanged: (newValue) {
-          if (newValue == null) return;
-          setState(() {
-            _isChecked = newValue;
-            setGroceryItemPurchaseState(_dbDocId, newValue);
-          });
-        })
+    return Dismissible(
+      key: Key(_dbDocId),
+      confirmDismiss: (direction) async {
+        try {
+          await deleteGroceryStoreItem(_dbDocId);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      },
+      background: Container(
+        color: Colors.red,
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        child: const Icon(Icons.delete, color: Colors.white),
+      ),
+      child: Card(
+        child: ListTile(
+          title: Text(_itemName),
+          subtitle: Text(
+            '${(_itemQuantity * 100).truncate() / 100.0} $_quantityLabel',
+          ),
+          trailing: Checkbox(
+            value: _isChecked,
+            onChanged: (newValue) {
+              if (newValue == null) return;
+              setState(() {
+                _isChecked = newValue;
+                setGroceryItemPurchaseState(_dbDocId, newValue);
+              });
+            },
+          ),
+        ),
       ),
     );
   }
