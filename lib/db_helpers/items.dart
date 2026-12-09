@@ -23,7 +23,10 @@ Future<void> addMultipleGroceryItems(List<Map<String, dynamic>> items) async {
   final FirebaseFirestore firestore = FirebaseFirestore.instance;
 
   final WriteBatch batch = firestore.batch();
-  final CollectionReference collection = firestore.collection('users').doc(_userId).collection('groceryItems');
+  final CollectionReference collection = firestore
+      .collection('users')
+      .doc(_userId)
+      .collection('groceryItems');
 
   for (final item in items) {
     final DocumentReference docRef = collection.doc();
@@ -40,17 +43,39 @@ Future<void> addMultipleGroceryItems(List<Map<String, dynamic>> items) async {
   await batch.commit();
 }
 
-Stream<QuerySnapshot> groceryStream = FirebaseFirestore.instance
+Future<void> setGroceryItemPurchaseState(
+  String documentId,
+  bool isPurchased,
+) async {
+  await FirebaseFirestore.instance
+      .collection('users')
+      .doc(_userId)
+      .collection('groceryItems')
+      .doc(documentId)
+      .update({'isPurchased': isPurchased});
+}
+
+Stream<List<Map<String, dynamic>>> groceryStream = FirebaseFirestore.instance
     .collection('users')
     .doc(_userId)
     .collection('groceryItems')
-    .snapshots();
+    .snapshots()
+    .map((snapshot) {
+      return snapshot.docs.map((doc) {
+        return {'id': doc.id, ...doc.data()};
+      }).toList();
+    });
 
-Stream<QuerySnapshot> meals = FirebaseFirestore.instance
+Stream<List<Map<String, dynamic>>> meals = FirebaseFirestore.instance
     .collection('users')
     .doc(_userId)
     .collection('meals')
-    .snapshots();
+    .snapshots()
+    .map((snapshot) {
+      return snapshot.docs.map((doc) {
+        return {'id': doc.id, ...doc.data()};
+      }).toList();
+    });
 
 Stream<List<Map<String, dynamic>>> mealsWithIds = FirebaseFirestore.instance
     .collection('users')

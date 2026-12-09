@@ -108,10 +108,19 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                     crossAxisAlignment: .start,
                     children: [
                       Text('Saturday Morning'),
-                      Text(
-                        '6 of 15 complete',
-                        style: Theme.of(context).textTheme.headlineMedium,
-                      ),
+                      StreamBuilder<List<Map<String, dynamic>>>(stream: groceryStream, builder: (context, snapshot) {
+                        if (snapshot.hasError) {
+                          return Text('Unable to load');
+                        }
+
+                        if (!snapshot.hasData) {
+                          return CircularProgressIndicator();
+                        }
+
+                        final data = snapshot.data!;
+                        final countComplete = data.where((e) => e['isPurchased'] == true).length;
+                        return Text('$countComplete of ${data.length} complete', style: Theme.of(context).textTheme.headlineMedium);
+                      }),
                     ],
                   ),
                 ),
@@ -175,7 +184,7 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
             ),
             Expanded(
               flex: 4,
-              child: StreamBuilder<QuerySnapshot>(
+              child: StreamBuilder<List<Map<String, dynamic>>>(
                 stream: groceryStream,
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
@@ -186,18 +195,20 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                     return const CircularProgressIndicator();
                   }
                   
-                  final items = snapshot.data!.docs;
+                  final items = snapshot.data!;
               
                   return ListView.builder(
                     itemCount: items.length,
                     itemBuilder: (context, index) {
                       //print('Data: ${items[index].data()}');
-                      final item = items[index].data() as Map<String, dynamic>;
+                      final item = items[index];
                   
                       return GroceryItemTile(
                         itemName: item['name'],
                         itemQuantity: item['quantity'],
-                        quantityLabel: item['unit']
+                        quantityLabel: item['unit'],
+                        dbDocId: item['id'],
+                        isChecked: item['isPurchased'] ?? false,
                       );
                     },
                   );

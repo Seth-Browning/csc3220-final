@@ -1,3 +1,4 @@
+import 'package:csc322_starter_app/db_helpers/items.dart';
 import 'package:flutter/material.dart';
 
 class GroceryItemTile extends StatefulWidget {
@@ -6,6 +7,7 @@ class GroceryItemTile extends StatefulWidget {
     required this.itemName,
     required this.itemQuantity,
     required this.quantityLabel,
+    required this.dbDocId,
     this.isChecked = false,
   });
 
@@ -13,6 +15,7 @@ class GroceryItemTile extends StatefulWidget {
   final num itemQuantity;
   final String quantityLabel;
   bool isChecked;
+  final String dbDocId;
 
   @override
   State<GroceryItemTile> createState() => _GroceryItemTileState();
@@ -24,6 +27,7 @@ class _GroceryItemTileState extends State<GroceryItemTile> {
   late String _itemName;
   late num _itemQuantity;
   late String _quantityLabel;
+  late String _dbDocId;
 
   @override
   void initState() {
@@ -33,6 +37,7 @@ class _GroceryItemTileState extends State<GroceryItemTile> {
     _itemName = widget.itemName;
     _itemQuantity = widget.itemQuantity;
     _quantityLabel = widget.quantityLabel;
+    _dbDocId = widget.dbDocId;
   }
 
   @override
@@ -50,6 +55,7 @@ class _GroceryItemTileState extends State<GroceryItemTile> {
           if (newValue == null) return;
           setState(() {
             _isChecked = newValue;
+            setGroceryItemPurchaseState(_dbDocId, newValue);
           });
         })
       ),
