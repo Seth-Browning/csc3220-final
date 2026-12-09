@@ -1,3 +1,4 @@
+import 'package:csc322_starter_app/db_helpers/items.dart';
 import 'package:csc322_starter_app/models/meal.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -45,7 +46,9 @@ class ScreenMealDetail extends StatelessWidget {
           ? null
           : IconButton(
               icon: Icon(Icons.add),
-              onPressed: () {},
+              onPressed: () {
+                addMeal(selectedMeal);
+              },
               splashColor: Theme.of(context).colorScheme.secondary,
             ),
       floatingActionButtonLocation: alreadyInList ? null : .miniEndTop,

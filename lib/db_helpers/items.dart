@@ -44,7 +44,7 @@ Stream<List<Map<String, dynamic>>> mealsWithIds = FirebaseFirestore.instance
 
 Future<void> addMeal(Meal m) async {
   await FirebaseFirestore.instance
-      .collection('user')
+      .collection('users')
       .doc(_userId)
       .collection('meals')
       .add({
