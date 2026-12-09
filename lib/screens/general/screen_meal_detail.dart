@@ -3,9 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ScreenMealDetail extends StatelessWidget {
-  ScreenMealDetail({super.key, required this.selectedMeal});
+  ScreenMealDetail({
+    super.key,
+    required this.selectedMeal,
+    this.alreadyInList = false,
+  });
 
   Meal selectedMeal;
+  bool alreadyInList;
 
   Future<void> _openInBrowser(String url) async {
     final Uri uri = Uri.parse(url);
@@ -34,7 +39,16 @@ class ScreenMealDetail extends StatelessWidget {
         )
         .toList();
 
+
     return Scaffold(
+      floatingActionButton: alreadyInList
+          ? null
+          : IconButton(
+              icon: Icon(Icons.add),
+              onPressed: () {},
+              splashColor: Theme.of(context).colorScheme.secondary,
+            ),
+      floatingActionButtonLocation: alreadyInList ? null : .miniEndTop,
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(12.0),
@@ -83,11 +97,14 @@ class ScreenMealDetail extends StatelessWidget {
                   child: ExpansionTile(
                     title: Text('Video Demonstration'),
                     children: [
-                      TextButton(child: Text('Youtube'), onPressed: () async {
-                        try {
-                          _openInBrowser(selectedMeal.youtubeVideo);
-                        } catch (e) {}
-                      }),
+                      TextButton(
+                        child: Text('Youtube'),
+                        onPressed: () async {
+                          try {
+                            _openInBrowser(selectedMeal.youtubeVideo);
+                          } catch (e) {}
+                        },
+                      ),
                     ],
                   ),
                 ),

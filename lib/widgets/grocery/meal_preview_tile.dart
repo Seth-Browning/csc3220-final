@@ -4,16 +4,24 @@ import 'package:flutter/material.dart';
 
 class MealPreviewTile extends StatelessWidget {
   final Meal mealInfo;
+  final bool alreadyInList;
 
-  MealPreviewTile({super.key, required this.mealInfo});
+  MealPreviewTile({
+    super.key,
+    required this.mealInfo,
+    this.alreadyInList = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: () {
-        showModalBottomSheet(context: context, builder: (sheetContext) {
-          return ScreenMealDetail(selectedMeal: mealInfo);
-        });
+        showModalBottomSheet(
+          context: context,
+          builder: (sheetContext) {
+            return ScreenMealDetail(selectedMeal: mealInfo, alreadyInList: alreadyInList,);
+          },
+        );
       },
       child: Card(
         child: Row(
@@ -41,7 +49,7 @@ class MealPreviewTile extends StatelessWidget {
                       Text(
                         mealInfo.area,
                         style: Theme.of(context).textTheme.labelMedium!
-                              .copyWith(color: Colors.grey)
+                            .copyWith(color: Colors.grey),
                       ),
                   ],
                 ),

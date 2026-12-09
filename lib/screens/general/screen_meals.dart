@@ -209,7 +209,7 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
                     itemCount: items.length,
                     itemBuilder: (context, index) {
                       final m = Meal.fromFirebaseJson(items[index]);
-                      return MealPreviewTile(mealInfo: m);
+                      return MealPreviewTile(mealInfo: m, alreadyInList: true,);
                     },
                   );
 
