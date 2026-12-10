@@ -108,17 +108,6 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
         icon: Icon(Icons.rice_bowl_outlined),
       ),
     );
-    navAssist.register(
-      BottomBarNavigationEntry(
-        identifier: 'repeats',
-        appBarTitle: Text('Repeats'),
-        screenToDisplay: ScreenRepeats(),
-        bottomBarIndex: 2,
-        label: 'Repeats',
-        activeIcon: Icon(Icons.repeat),
-        icon: Icon(Icons.repeat),
-      ),
-    );
   }
 
   ////////////////////////////////////////////////////////////////////////

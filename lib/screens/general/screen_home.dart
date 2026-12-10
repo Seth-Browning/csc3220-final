@@ -145,21 +145,6 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Card(
-                      child: ListTile(
-                        title: Text('Repeats'),
-                        trailing: Icon(Icons.navigate_next),
-                        onTap: () {
-                          // ref
-                          //     .read(providerPrimaryBottomNavTabIndex.notifier)
-                          //     .selectTab(
-                          //       BottomNavSelection.REPEATS_SCREEN.index,
-                          //     );
-                        },
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),
