@@ -46,38 +46,28 @@ class _GroceryItemTileState extends State<GroceryItemTile> {
 
   @override
   Widget build(BuildContext context) {
-    return Dismissible(
-      key: Key(_dbDocId),
-      confirmDismiss: (direction) async {
-        try {
-          await deleteGroceryStoreItem(_dbDocId);
-          return true;
-        } catch (e) {
-          return false;
-        }
-      },
-      background: Container(
-        color: Colors.red,
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20),
-        child: const Icon(Icons.delete, color: Colors.white),
-      ),
-      child: Card(
-        child: ListTile(
-          title: Text(_itemName),
-          subtitle: Text(
-            '${(_itemQuantity * 100).truncate() / 100.0} $_quantityLabel',
-          ),
-          trailing: Checkbox(
-            value: _isChecked,
-            onChanged: (newValue) {
-              if (newValue == null) return;
-              setState(() {
-                _isChecked = newValue;
-                setGroceryItemPurchaseState(_dbDocId, newValue);
-              });
-            },
-          ),
+    return Card(
+      child: ListTile(
+        title: Text(_itemName, style: TextStyle(decoration: _isChecked ? TextDecoration.lineThrough : TextDecoration.none)),
+        subtitle: Text(
+          '${(_itemQuantity * 100).truncate() / 100.0} $_quantityLabel',
+          style: TextStyle(decoration: _isChecked ? .lineThrough : .none),
+        ),
+        leading: Checkbox(
+          value: _isChecked,
+          onChanged: (newValue) {
+            if (newValue == null) return;
+            setState(() {
+              _isChecked = newValue;
+              setGroceryItemPurchaseState(_dbDocId, newValue);
+            });
+          },
+        ),
+        trailing: IconButton(
+          icon: Icon(Icons.delete),
+          onPressed: () async {
+            await deleteGroceryStoreItem(_dbDocId);
+          },
         ),
       ),
     );
