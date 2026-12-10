@@ -34,17 +34,17 @@ import '../../util/message_display/snackbar.dart';
 //////////////////////////////////////////////////////////////////////////
 // StateFUL widget which manages state. Simply initializes the state object.
 //////////////////////////////////////////////////////////////////////////
-class ScreenMeals extends ConsumerStatefulWidget {
+class ScreenScheduledMeals extends ConsumerStatefulWidget {
   static const routeName = '/alternative';
 
   @override
-  ConsumerState<ScreenMeals> createState() => _ScreenMealsState();
+  ConsumerState<ScreenScheduledMeals> createState() => _ScreenScheduledMealsState();
 }
 
 //////////////////////////////////////////////////////////////////////////
 // The actual STATE which is managed by the above widget.
 //////////////////////////////////////////////////////////////////////////
-class _ScreenMealsState extends ConsumerState<ScreenMeals> {
+class _ScreenScheduledMealsState extends ConsumerState<ScreenScheduledMeals> {
   // The "instance variables" managed in this state
   bool _isInit = true;
   final mealDb = TheMealDB();
@@ -140,19 +140,12 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text("Today's meals."),
-                TextButton(
-                  onPressed: () {
-                    ref
-                        .read(providerPrimaryBottomNavTabIndex.notifier)
-                        .pushScreen(ScreenSearchMeals());
-                  },
-                  child: const Text('Browse All'),
-                ),
+                
               ],
             ),
 
             Expanded(
-              flex: 3,
+              flex: 5,
               child: StreamBuilder<List<Map<String, dynamic>>>(
                 stream: mealPlanStreamInRange(
                   lowestDateSelected,
@@ -215,44 +208,7 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
               ),
             ),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [const Text("All meals.")],
-            ),
-
-            Expanded(
-              flex: 2,
-              child: StreamBuilder<List<Map<String, dynamic>>>(
-                stream: mealsWithIds,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return const Center(child: Text('Something went wrong'));
-                  }
-
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-
-                  final items = snapshot.data ?? [];
-
-                  if (items.isEmpty) {
-                    return const Center(child: Text('No Meals'));
-                  }
-
-                  return ListView.builder(
-                    itemCount: items.length,
-                    itemBuilder: (context, index) {
-                      final meal = Meal.fromFirebaseJson(items[index]);
-
-                      return MealPreviewTile(
-                        mealInfo: meal,
-                        alreadyInList: MealStatus.InListNoDate,
-                      );
-                    },
-                  );
-                },
-              ),
-            ),
+            
 
             ElevatedButton(
               onPressed: () {

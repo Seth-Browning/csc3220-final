@@ -93,8 +93,8 @@ class _MyAppState extends ConsumerState<MyApp> {
         builder: (BuildContext context, GoRouterState state) => ScreenHome(),
       ),
       GoRoute(
-        path: ScreenMeals.routeName,
-        builder: (BuildContext context, GoRouterState state) => ScreenMeals(),
+        path: ScreenScheduledMeals.routeName,
+        builder: (BuildContext context, GoRouterState state) => ScreenScheduledMeals(),
       ),
     ],
   );

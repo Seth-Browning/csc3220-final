@@ -11,6 +11,7 @@
 // Dart imports
 
 // Flutter external package imports
+import 'package:csc322_starter_app/screens/general/screen_all_meals.dart';
 import 'package:csc322_starter_app/structures/stack.dart';
 import 'package:csc322_starter_app/widgets/navigation/navigation_entry.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -102,12 +103,23 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
       BottomBarNavigationEntry(
         identifier: 'scheduled',
         appBarTitle: Text('Schedules Meals'),
-        screenToDisplay: ScreenMeals(),
+        screenToDisplay: ScreenScheduledMeals(),
         bottomBarIndex: 1,
         label: 'Scheduled',
         activeIcon: Icon(Icons.schedule),
         icon: Icon(Icons.schedule),
       ),
+    );
+    navAssist.register(
+      BottomBarNavigationEntry(
+        identifier: 'meals',
+        appBarTitle: Text('Meals'),
+        screenToDisplay: ScreenAllMeals(),
+        bottomBarIndex: 2,
+        label: 'Meals',
+        activeIcon: Icon(Icons.rice_bowl),
+        icon: Icon(Icons.rice_bowl),
+      )
     );
   }
 
