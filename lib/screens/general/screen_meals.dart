@@ -194,19 +194,6 @@ class _ScreenScheduledMealsState extends ConsumerState<ScreenScheduledMeals> {
                 },
               ),
             ),
-
-            
-
-            ElevatedButton(
-              onPressed: () {
-                Snackbar.show(
-                  SnackbarDisplayType.SB_INFO,
-                  'You have clicked to add meal ingredients',
-                  context,
-                );
-              },
-              child: const Text('Add # ingredients'),
-            ),
           ],
         ),
       ),

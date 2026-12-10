@@ -69,7 +69,42 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
     super.initState();
   }
 
+  String _getCurrentDayString() {
+    final weekday = DateTime.now().weekday;
 
+    switch (weekday) {
+      case 1:
+        return 'Monday';
+      case 2:
+        return 'Tuesday';
+      case 3:
+        return 'Wednesday';
+      case 4:
+        return 'Thursday';
+      case 5:
+        return 'Friday';
+      case 6:
+        return 'Saturday';
+      case 7:
+        return 'Sunday';
+      default:
+        return 'Invalid';
+    }
+  }
+
+  String getTimeOfDay([DateTime? dateTime]) {
+    final hour = (dateTime ?? DateTime.now()).hour;
+
+    if (hour >= 5 && hour < 12) {
+      return 'Morning';
+    } else if (hour >= 12 && hour < 17) {
+      return 'Afternoon';
+    } else if (hour >= 17 && hour < 21) {
+      return 'Evening';
+    } else {
+      return 'Night';
+    }
+  }
 
   ////////////////////////////////////////////////////////////////
   // Initializes state variables and resources
@@ -111,7 +146,7 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                   child: Column(
                     crossAxisAlignment: .start,
                     children: [
-                      Text('Saturday Morning'),
+                      Text('${_getCurrentDayString()} ${getTimeOfDay()}'),
                       StreamBuilder<List<Map<String, dynamic>>>(
                         stream: groceryStream,
                         builder: (context, snapshot) {
@@ -152,7 +187,9 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                           ref
                               .read(providerPrimaryBottomNavTabIndex.notifier)
                               .selectTab(
-                                navAssist.getCurrentlySelectedBottomBarEntry.screenToDisplay,
+                                navAssist
+                                    .getCurrentlySelectedBottomBarEntry
+                                    .screenToDisplay,
                               );
                         },
                       ),
@@ -160,10 +197,6 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                   ),
                 ],
               ),
-            ),
-            ElevatedButton(
-              onPressed: () {},
-              child: Text('Clear List'),
             ),
             Expanded(
               flex: 4,
