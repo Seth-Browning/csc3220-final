@@ -3,10 +3,12 @@ import 'dart:ffi';
 import 'package:csc322_starter_app/db_helpers/items.dart';
 import 'package:csc322_starter_app/models/meal.dart';
 import 'package:csc322_starter_app/widgets/grocery/meal_preview_tile.dart';
+import 'package:csc322_starter_app/widgets/navigation/widget_primary_scaffold.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-class ScreenMealDetail extends StatelessWidget {
+class ScreenMealDetail extends ConsumerStatefulWidget {
   ScreenMealDetail({
     super.key,
     required this.selectedMeal,
@@ -16,11 +18,33 @@ class ScreenMealDetail extends StatelessWidget {
   Meal selectedMeal;
   MealStatus alreadyInList;
 
+  @override
+  ConsumerState<ScreenMealDetail> createState() => _ScreenMealDetailState();
+}
+
+class _ScreenMealDetailState extends ConsumerState<ScreenMealDetail> {
   Future<void> _openInBrowser(String url) async {
     final Uri uri = Uri.parse(url);
 
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       throw Exception('Could not launch $url');
+    }
+  }
+
+  DateTime? selectedDate;
+
+  Future<void> pickDate() async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+
+    if (picked != null) {
+      setState(() {
+        selectedDate = picked;
+      });
     }
   }
 
@@ -97,16 +121,16 @@ class ScreenMealDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final ingredients = selectedMeal.ingredientsAndMeasures.keys
+    final ingredients = widget.selectedMeal.ingredientsAndMeasures.keys
         .map(
           (k) => ListTile(
             title: Text(k),
-            subtitle: Text(selectedMeal.ingredientsAndMeasures[k] ?? ''),
+            subtitle: Text(widget.selectedMeal.ingredientsAndMeasures[k] ?? ''),
           ),
         )
         .toList();
 
-    final instructions = selectedMeal.instructions
+    final instructions = widget.selectedMeal.instructions
         .split('\\r\\n')
         .map(
           (instruction) =>
@@ -116,38 +140,65 @@ class ScreenMealDetail extends StatelessWidget {
 
     final List<Widget> optional = [];
 
-    if (alreadyInList == MealStatus.InListWithDate) {
+    if (widget.alreadyInList == MealStatus.InListWithDate) {
       optional.add(SizedBox(height: 8));
       optional.add(
         ElevatedButton(
           child: Text('Add Ingredients to Grocery List'),
           onPressed: () async {
             addMultipleGroceryItems(
-              parseIngredients(selectedMeal.ingredientsAndMeasures),
+              parseIngredients(widget.selectedMeal.ingredientsAndMeasures),
             );
           },
         ),
       );
-    } else if (alreadyInList == MealStatus.InListNoDate) {
+    } else if (widget.alreadyInList == MealStatus.InListNoDate) {
       optional.add(SizedBox(height: 8));
-      optional.add(
+      optional.add(TextFormField(
+                readOnly: true,
+                decoration: InputDecoration(
+                  labelText: 'Select a Date',
+                  hintText: 'Choose a date',
+                  suffixIcon: Icon(Icons.calendar_today),
+                  border: OutlineInputBorder(),
+                ),
+                controller: TextEditingController(
+                  text: selectedDate == null ? '' : '${selectedDate!.month}/${selectedDate!.day}/${selectedDate!.year}',
+                ),
+                onTap: pickDate,
+              ),);
+      optional.add(      
         ElevatedButton(
           child: Text('Add Meal to calendar'),
           onPressed: () async {
+            if (selectedDate != null) {
+              await addMealPlan(
+                widget.selectedMeal.mealDocumentId!,
+                selectedDate!,
+                MealTimes.Dinner,
+              );
+              ref.read(providerPrimaryBottomNavTabIndex.notifier).popScreen();
+            } else {
+              ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text('Error: Please select a date'),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(borderRadius: .circular(10)),
+                duration: Duration(seconds: 3)
+              ));
+            }
 
-            await addMealPlan(selectedMeal.mealDocumentId!, DateTime.now(), MealTimes.Dinner);
-          }
+          },
         ),
       );
     }
 
     Widget? floatingButton = null;
 
-    if (alreadyInList == MealStatus.NotInList) {
+    if (widget.alreadyInList == MealStatus.NotInList) {
       floatingButton = IconButton(
         icon: Icon(Icons.add),
         onPressed: () {
-          addMeal(selectedMeal);
+          addMeal(widget.selectedMeal);
         },
         splashColor: Theme.of(context).colorScheme.secondary,
       );
@@ -165,15 +216,15 @@ class ScreenMealDetail extends StatelessWidget {
             children: [
               SizedBox(height: 8),
               Text(
-                selectedMeal.meal,
+                widget.selectedMeal.meal,
                 style: Theme.of(context).textTheme.headlineMedium!.copyWith(
                   fontWeight: .bold,
                   color: Theme.of(context).colorScheme.secondary,
                 ),
               ),
-              if (selectedMeal.tags != null)
+              if (widget.selectedMeal.tags != null)
                 Text(
-                  selectedMeal.tags,
+                  widget.selectedMeal.tags,
                   style: Theme.of(context).textTheme.bodyLarge,
                 ),
               Card(
@@ -199,7 +250,7 @@ class ScreenMealDetail extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 8),
-              if (selectedMeal.youtubeVideo != '')
+              if (widget.selectedMeal.youtubeVideo != '')
                 Card(
                   child: ExpansionTile(
                     title: Text('Video Demonstration'),
@@ -208,7 +259,7 @@ class ScreenMealDetail extends StatelessWidget {
                         child: Text('Youtube'),
                         onPressed: () async {
                           try {
-                            _openInBrowser(selectedMeal.youtubeVideo);
+                            _openInBrowser(widget.selectedMeal.youtubeVideo);
                           } catch (e) {}
                         },
                       ),

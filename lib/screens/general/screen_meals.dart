@@ -20,12 +20,10 @@ import 'package:csc322_starter_app/db_helpers/items.dart';
 import 'package:csc322_starter_app/models/meal.dart';
 import 'package:csc322_starter_app/screens/general/screen_search_meals.dart';
 import 'package:csc322_starter_app/widgets/grocery/meal_preview_tile.dart';
-import 'package:csc322_starter_app/widgets/grocery/meals_calendar.dart';
 import 'package:csc322_starter_app/widgets/navigation/widget_primary_scaffold.dart';
 import 'package:date_picker_timeline/date_picker_timeline.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
-import 'package:table_calendar/table_calendar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 // App relative file imports
@@ -91,17 +89,6 @@ class _ScreenScheduledMealsState extends ConsumerState<ScreenScheduledMeals> {
 
     // Return the scaffold
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        shape: ShapeBorder.lerp(CircleBorder(), StadiumBorder(), 0.5),
-        onPressed: () {
-          showModalBottomSheet(
-            context: context,
-            builder: (sheetContext) => MealsCalendar(),
-          );
-        },
-        splashColor: Theme.of(context).primaryColor,
-        child: Icon(Icons.add),
-      ),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -139,7 +126,7 @@ class _ScreenScheduledMealsState extends ConsumerState<ScreenScheduledMeals> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text("Today's meals."),
+                Text("Today's meals.", style: Theme.of(context).textTheme.headlineSmall),
                 
               ],
             ),
