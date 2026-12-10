@@ -53,6 +53,9 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   DateTime lowestDateSelected = DateTime.now().add(Duration(days: -1));
   DateTime highestDateSelected = DateTime.now().add(Duration(days: 7));
 
+  final _dateController = DatePickerController();
+  DateTime _selectedDate = DateTime.now();
+
   ////////////////////////////////////////////////////////////////
   // Runs the following code once upon initialization
   ////////////////////////////////////////////////////////////////
@@ -69,7 +72,6 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   @override
   void initState() {
     super.initState();
-
   }
 
   ////////////////////////////////////////////////////////////////
@@ -119,11 +121,17 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
               child: Card(
                 margin: const EdgeInsets.all(4),
                 child: DatePicker(
-                  DateTime.now(),
+                  lowestDateSelected,
+                  controller: _dateController,
                   width: 50,
-                  initialSelectedDate: DateTime.now(),
+                  initialSelectedDate: _selectedDate,
                   daysCount: 7,
                   selectionColor: Theme.of(context).colorScheme.secondary,
+                  onDateChange: (newDateTime) {
+                    setState(() {
+                      _selectedDate = newDateTime;
+                    });
+                  },
                 ),
               ),
             ),
@@ -146,8 +154,11 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
             Expanded(
               flex: 3,
               child: StreamBuilder<List<Map<String, dynamic>>>(
-                stream: mealPlanStreamInRange(lowestDateSelected, highestDateSelected),
-                builder:(context, snapshot) {
+                stream: mealPlanStreamInRange(
+                  lowestDateSelected,
+                  highestDateSelected,
+                ),
+                builder: (context, snapshot) {
                   if (snapshot.hasError) {
                     return const Center(child: Text('Something went wrong'));
                   }
@@ -162,12 +173,21 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
                     return Center(child: Text('No meals plannted'));
                   }
 
-                  final mealIds = mealPlan.map((plan) => plan['mealId'] as String).toList();
+                  final mealIds = mealPlan
+                      .where((plan) {
+                        final plannedDate = (plan['scheduledDate'] as Timestamp).toDate();
+                        return plannedDate.day == _selectedDate.day &&
+                            plannedDate.month == _selectedDate.month &&
+                            plannedDate.year == _selectedDate.year;
+                      })
+                      .map((plan) => plan['mealId'] as String)
+                      .toList();
 
                   return FutureBuilder<List<Meal>>(
                     future: getMealsFromListOfIds(mealIds),
                     builder: (context, mealSnapshots) {
-                      if (mealSnapshots.connectionState == ConnectionState.waiting) {
+                      if (mealSnapshots.connectionState ==
+                          ConnectionState.waiting) {
                         return Center(child: CircularProgressIndicator());
                       }
 
@@ -177,18 +197,19 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
 
                       final meals = mealSnapshots.data ?? [];
 
-                      if (meals.isEmpty) return Center(child: Text('No meals found'));
+                      if (meals.isEmpty)
+                        return Center(child: Text('No meals found'));
 
                       return ListView.builder(
                         itemCount: meals.length,
-                        itemBuilder:(context, index) {
+                        itemBuilder: (context, index) {
                           return MealPreviewTile(
                             mealInfo: meals[index],
-                            alreadyInList: MealStatus.InListWithDate
+                            alreadyInList: MealStatus.InListWithDate,
                           );
                         },
                       );
-                    }
+                    },
                   );
                 },
               ),
