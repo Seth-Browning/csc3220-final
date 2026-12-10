@@ -11,7 +11,6 @@
 // Dart imports
 
 // Flutter external package imports
-import 'package:csc322_starter_app/screens/general/screen_repeats.dart';
 import 'package:csc322_starter_app/structures/stack.dart';
 import 'package:csc322_starter_app/widgets/navigation/navigation_entry.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,6 +64,8 @@ class WidgetPrimaryScaffold extends ConsumerStatefulWidget {
       _WidgetPrimaryScaffoldState();
 }
 
+final NavigationAssistant navAssist = NavigationAssistant(defaultBottomBarIndex: 0);
+
 //////////////////////////////////////////////////////////////////////////
 // The actual STATE which is managed by the above widget.
 //////////////////////////////////////////////////////////////////////////
@@ -78,9 +79,9 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
   CupertinoTabController controller = CupertinoTabController();
 
   final DataStack<Widget> pageStack = DataStack<Widget>();
-  final NavigationAssistant navAssist = NavigationAssistant(
-    defaultBottomBarIndex: 0,
-  );
+  // final NavigationAssistant navAssist = NavigationAssistant(
+  //   defaultBottomBarIndex: 0,
+  // );
 
   @override
   void initState() {
@@ -99,13 +100,13 @@ class _WidgetPrimaryScaffoldState extends ConsumerState<WidgetPrimaryScaffold> {
     );
     navAssist.register(
       BottomBarNavigationEntry(
-        identifier: 'meals',
-        appBarTitle: Text('Meals'),
+        identifier: 'scheduled',
+        appBarTitle: Text('Schedules Meals'),
         screenToDisplay: ScreenMeals(),
         bottomBarIndex: 1,
-        label: 'Meals',
-        activeIcon: Icon(Icons.rice_bowl),
-        icon: Icon(Icons.rice_bowl_outlined),
+        label: 'Scheduled',
+        activeIcon: Icon(Icons.schedule),
+        icon: Icon(Icons.schedule),
       ),
     );
   }

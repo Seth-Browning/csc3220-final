@@ -48,7 +48,7 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
 
   final _formKey = GlobalKey<FormState>();
   final _searchController = TextEditingController();
-  
+
   final mealDb = TheMealDB();
 
   ////////////////////////////////////////////////////////////////
@@ -84,10 +84,12 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
       floatingActionButton: FloatingActionButton(
         shape: ShapeBorder.lerp(CircleBorder(), StadiumBorder(), 0.5),
         onPressed: () {
-          
-          showModalBottomSheet(context: context, builder: (sheetContext) {
-            return AddGroceryItemBottom(sheetContext: sheetContext);
-          });
+          showModalBottomSheet(
+            context: context,
+            builder: (sheetContext) {
+              return AddGroceryItemBottom(sheetContext: sheetContext);
+            },
+          );
         },
         splashColor: Theme.of(context).primaryColor,
         child: Icon(Icons.add),
@@ -108,19 +110,27 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                     crossAxisAlignment: .start,
                     children: [
                       Text('Saturday Morning'),
-                      StreamBuilder<List<Map<String, dynamic>>>(stream: groceryStream, builder: (context, snapshot) {
-                        if (snapshot.hasError) {
-                          return Text('Unable to load');
-                        }
+                      StreamBuilder<List<Map<String, dynamic>>>(
+                        stream: groceryStream,
+                        builder: (context, snapshot) {
+                          if (snapshot.hasError) {
+                            return Text('Unable to load');
+                          }
 
-                        if (!snapshot.hasData) {
-                          return CircularProgressIndicator();
-                        }
+                          if (!snapshot.hasData) {
+                            return CircularProgressIndicator();
+                          }
 
-                        final data = snapshot.data!;
-                        final countComplete = data.where((e) => e['isPurchased'] == true).length;
-                        return Text('$countComplete of ${data.length} complete', style: Theme.of(context).textTheme.headlineMedium);
-                      }),
+                          final data = snapshot.data!;
+                          final countComplete = data
+                              .where((e) => e['isPurchased'] == true)
+                              .length;
+                          return Text(
+                            '$countComplete of ${data.length} complete',
+                            style: Theme.of(context).textTheme.headlineMedium,
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ),
@@ -136,11 +146,12 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                         title: Text('Meals'),
                         trailing: Icon(Icons.navigate_next),
                         onTap: () {
-                          // ref
-                          //     .read(providerPrimaryBottomNavTabIndex.notifier)
-                          //     .selectTab(
-                          //       BottomNavSelection.MEALS_SCREEN.index,
-                          //     );
+                          navAssist.changeBottomBarIndex(1);
+                          ref
+                              .read(providerPrimaryBottomNavTabIndex.notifier)
+                              .selectTab(
+                                navAssist.getCurrentlySelectedBottomBarEntry.screenToDisplay,
+                              );
                         },
                       ),
                     ),
@@ -148,24 +159,9 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                 ],
               ),
             ),
-            Expanded(
-              flex: 1,
-              child: Form(
-                key: _formKey,
-                child: TextFormField(
-                  controller: _searchController,
-                  textInputAction: .search,
-                  decoration: InputDecoration(
-                    hintText: 'Search this list...',
-                    prefixIcon: Icon(Icons.search),
-                    suffixIcon: Icon(Icons.add),
-                  ),
-                  onChanged: (val) {
-                    print(val);
-                  },
-                  validator: (val) {},
-                ),
-              ),
+            ElevatedButton(
+              onPressed: () {},
+              child: Text('Clear List'),
             ),
             Expanded(
               flex: 4,
@@ -175,19 +171,19 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                   if (snapshot.hasError) {
                     return const Text('Something went wrong');
                   }
-              
+
                   if (!snapshot.hasData) {
                     return const CircularProgressIndicator();
                   }
-                  
+
                   final items = snapshot.data!;
-              
+
                   return ListView.builder(
                     itemCount: items.length,
                     itemBuilder: (context, index) {
                       //print('Data: ${items[index].data()}');
                       final item = items[index];
-                  
+
                       return GroceryItemTile(
                         itemName: item['name'],
                         itemQuantity: item['quantity'],
