@@ -187,6 +187,7 @@ class _ScreenHomeState extends ConsumerState<ScreenHome> {
                       final item = items[index];
 
                       return GroceryItemTile(
+                        key: ValueKey(item['id']),
                         itemName: item['name'],
                         itemQuantity: item['quantity'],
                         quantityLabel: item['unit'],
