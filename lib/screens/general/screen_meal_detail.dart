@@ -2,6 +2,7 @@ import 'dart:ffi';
 
 import 'package:csc322_starter_app/db_helpers/items.dart';
 import 'package:csc322_starter_app/models/meal.dart';
+import 'package:csc322_starter_app/widgets/grocery/meal_preview_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -9,11 +10,11 @@ class ScreenMealDetail extends StatelessWidget {
   ScreenMealDetail({
     super.key,
     required this.selectedMeal,
-    this.alreadyInList = false,
+    this.alreadyInList = MealStatus.NotInList,
   });
 
   Meal selectedMeal;
-  bool alreadyInList;
+  MealStatus alreadyInList;
 
   Future<void> _openInBrowser(String url) async {
     final Uri uri = Uri.parse(url);
@@ -115,29 +116,46 @@ class ScreenMealDetail extends StatelessWidget {
 
     final List<Widget> optional = [];
 
-    if (alreadyInList) {
+    if (alreadyInList == MealStatus.InListWithDate) {
       optional.add(SizedBox(height: 8));
       optional.add(
         ElevatedButton(
           child: Text('Add Ingredients to Grocery List'),
           onPressed: () async {
-            addMultipleGroceryItems(parseIngredients(selectedMeal.ingredientsAndMeasures));
+            addMultipleGroceryItems(
+              parseIngredients(selectedMeal.ingredientsAndMeasures),
+            );
           },
+        ),
+      );
+    } else if (alreadyInList == MealStatus.InListNoDate) {
+      optional.add(SizedBox(height: 8));
+      optional.add(
+        ElevatedButton(
+          child: Text('Add Meal to calendar'),
+          onPressed: () async {
+
+            await addMealPlan(selectedMeal.mealDocumentId!, DateTime.now(), MealTimes.Dinner);
+          }
         ),
       );
     }
 
+    Widget? floatingButton = null;
+
+    if (alreadyInList == MealStatus.NotInList) {
+      floatingButton = IconButton(
+        icon: Icon(Icons.add),
+        onPressed: () {
+          addMeal(selectedMeal);
+        },
+        splashColor: Theme.of(context).colorScheme.secondary,
+      );
+    }
+
     return Scaffold(
-      floatingActionButton: alreadyInList
-          ? null
-          : IconButton(
-              icon: Icon(Icons.add),
-              onPressed: () {
-                addMeal(selectedMeal);
-              },
-              splashColor: Theme.of(context).colorScheme.secondary,
-            ),
-      floatingActionButtonLocation: alreadyInList ? null : .miniEndTop,
+      floatingActionButton: floatingButton,
+      floatingActionButtonLocation: .miniEndTop,
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(12.0),

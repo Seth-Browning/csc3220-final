@@ -50,9 +50,8 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   final mealDb = TheMealDB();
 
   final List<Meal> _meals = [];
-  DateTime lowestDateSelected = DateTime.now();
+  DateTime lowestDateSelected = DateTime.now().add(Duration(days: -1));
   DateTime highestDateSelected = DateTime.now().add(Duration(days: 7));
-  late Stream<QuerySnapshot> mealPlansInRange;
 
   ////////////////////////////////////////////////////////////////
   // Runs the following code once upon initialization
@@ -71,10 +70,6 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
   void initState() {
     super.initState();
 
-    mealPlansInRange = mealPlanStreamInRange(
-      lowestDateSelected,
-      highestDateSelected,
-    );
   }
 
   ////////////////////////////////////////////////////////////////
@@ -106,119 +101,139 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
         child: Icon(Icons.add),
       ),
       body: Padding(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: Column(
-          verticalDirection: VerticalDirection.down,
-          mainAxisAlignment: .start,
-          crossAxisAlignment: .stretch,
+          mainAxisSize: .max,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 4,
           children: [
-            Text(
-              'Choose what sounds good. We\'ll combine duplicates and sort the ingredients into your list.',
+            const Text(
+              "Choose what sounds good. We'll combine duplicates and sort "
+              "the ingredients into your list.",
             ),
+
             const SizedBox(height: 16),
+
             Expanded(
+              flex: 1,
               child: Card(
-                margin: EdgeInsets.all(4),
-                surfaceTintColor: Theme.of(context).colorScheme.inversePrimary,
-                child: Column(
-                  children: [
-                    DatePicker(
-                      DateTime.now(),
-                      width: 50,
-                      initialSelectedDate: DateTime.now(),
-                      daysCount: 7,
-                      selectionColor: Theme.of(context).colorScheme.secondary,
-                    ),
-                  ],
+                margin: const EdgeInsets.all(4),
+                child: DatePicker(
+                  DateTime.now(),
+                  width: 50,
+                  initialSelectedDate: DateTime.now(),
+                  daysCount: 7,
+                  selectionColor: Theme.of(context).colorScheme.secondary,
                 ),
               ),
             ),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text("Today's meals."),
+                TextButton(
+                  onPressed: () {
+                    ref
+                        .read(providerPrimaryBottomNavTabIndex.notifier)
+                        .pushScreen(ScreenSearchMeals());
+                  },
+                  child: const Text('Browse All'),
+                ),
+              ],
+            ),
+
             Expanded(
-              child: Row(
-                mainAxisAlignment: .spaceBetween,
-                children: [
-                  Text('This week\'s dinners.'),
-                  TextButton(onPressed: () {
-                    ref.read(providerPrimaryBottomNavTabIndex.notifier).pushScreen(ScreenSearchMeals());
-                  }, child: Text('Browse All')),
-                ],
+              flex: 3,
+              child: StreamBuilder<List<Map<String, dynamic>>>(
+                stream: mealPlanStreamInRange(lowestDateSelected, highestDateSelected),
+                builder:(context, snapshot) {
+                  if (snapshot.hasError) {
+                    return const Center(child: Text('Something went wrong'));
+                  }
+
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return Center(child: CircularProgressIndicator());
+                  }
+
+                  final mealPlan = snapshot.data ?? [];
+
+                  if (mealPlan.isEmpty) {
+                    return Center(child: Text('No meals plannted'));
+                  }
+
+                  final mealIds = mealPlan.map((plan) => plan['mealId'] as String).toList();
+
+                  return FutureBuilder<List<Meal>>(
+                    future: getMealsFromListOfIds(mealIds),
+                    builder: (context, mealSnapshots) {
+                      if (mealSnapshots.connectionState == ConnectionState.waiting) {
+                        return Center(child: CircularProgressIndicator());
+                      }
+
+                      if (mealSnapshots.hasError) {
+                        return Center(child: Text('Could not load meals'));
+                      }
+
+                      final meals = mealSnapshots.data ?? [];
+
+                      if (meals.isEmpty) return Center(child: Text('No meals found'));
+
+                      return ListView.builder(
+                        itemCount: meals.length,
+                        itemBuilder:(context, index) {
+                          return MealPreviewTile(
+                            mealInfo: meals[index],
+                            alreadyInList: MealStatus.InListWithDate
+                          );
+                        },
+                      );
+                    }
+                  );
+                },
               ),
             ),
-            // Expanded(
-            //   flex: 4,
-            //   child: StreamBuilder<QuerySnapshot>(
-            //     stream: meals,
-            //     builder: (context, snapshot) {
-            //       if (snapshot.hasError) {
-            //         return const Text('Something went wrong');
-            //       }
 
-            //       if (!snapshot.hasData) {
-            //         return const CircularProgressIndicator();
-            //       }
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [const Text("All meals.")],
+            ),
 
-            //       final items = snapshot.data!.docs;
-
-            //       return ListView.builder(
-            //         itemCount: items.length,
-            //         itemBuilder: (context, index) {
-            //           final item = items[index].data() as Map<String, dynamic>;
-            //           return MealPreviewTile(
-            //             mealInfo: Meal(
-            //               id: item['id'],
-            //               meal: item['meal'],
-            //               category: item['category'],
-            //               area: item['area'],
-            //               country: item['country'],
-            //               instructions: item['instructions'],
-            //               thumbnailUrl: item['thumbnail'],
-            //               tags: item['tags'],
-            //               youtubeVideo: item['youtube'],
-            //               ingredientsAndMeasures:
-            //                   (item['ingredients'] as Map<String, dynamic>).map(
-            //                     (s, d) => MapEntry(s, d.toString()),
-            //                   ),
-            //             ),
-            //           );
-            //         },
-            //       );
-            //     },
-            //   ),
-            // ),
             Expanded(
-              flex: 4,
+              flex: 2,
               child: StreamBuilder<List<Map<String, dynamic>>>(
                 stream: mealsWithIds,
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
-                    return const Text('Something went wrong');
+                    return const Center(child: Text('Something went wrong'));
                   }
 
-                  if (!snapshot.hasData) {
-                    return const CircularProgressIndicator();
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
                   }
 
-                  final items = snapshot.data;
-                  //print(items![0].toString());
-                  if (items == null) {
-                    return Text('No Meals');
+                  final items = snapshot.data ?? [];
+
+                  if (items.isEmpty) {
+                    return const Center(child: Text('No Meals'));
                   }
 
                   return ListView.builder(
                     itemCount: items.length,
                     itemBuilder: (context, index) {
-                      final m = Meal.fromFirebaseJson(items[index]);
-                      return MealPreviewTile(mealInfo: m, alreadyInList: true,);
+                      final meal = Meal.fromFirebaseJson(items[index]);
+
+                      return MealPreviewTile(
+                        mealInfo: meal,
+                        alreadyInList: MealStatus.InListNoDate,
+                      );
                     },
                   );
-
-                  return Text("a");
                 },
               ),
             ),
+
             ElevatedButton(
-              child: Text('Add # ingredients'),
               onPressed: () {
                 Snackbar.show(
                   SnackbarDisplayType.SB_INFO,
@@ -226,6 +241,7 @@ class _ScreenMealsState extends ConsumerState<ScreenMeals> {
                   context,
                 );
               },
+              child: const Text('Add # ingredients'),
             ),
           ],
         ),

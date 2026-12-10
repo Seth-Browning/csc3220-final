@@ -2,14 +2,20 @@ import 'package:csc322_starter_app/models/meal.dart';
 import 'package:csc322_starter_app/screens/general/screen_meal_detail.dart';
 import 'package:flutter/material.dart';
 
+enum MealStatus {
+  NotInList,
+  InListNoDate,
+  InListWithDate
+}
+
 class MealPreviewTile extends StatelessWidget {
   final Meal mealInfo;
-  final bool alreadyInList;
+  final MealStatus alreadyInList;
 
   MealPreviewTile({
     super.key,
     required this.mealInfo,
-    this.alreadyInList = false,
+    this.alreadyInList = MealStatus.NotInList,
   });
 
   @override

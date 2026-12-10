@@ -130,18 +130,26 @@ Future<void> addMealPlan(
       .add({
         'mealId': mealId,
         'scheduledDate': scheduledDate,
-        'mealTime': mealTime,
+        'mealTime': mealTime.toString(),
         'createdAt': FieldValue.serverTimestamp(),
       });
 }
 
-Stream<QuerySnapshot> mealPlans = FirebaseFirestore.instance
+Stream<List<Map<String, dynamic>>> mealPlans = FirebaseFirestore.instance
     .collection('users')
     .doc(_userId)
     .collection('mealPlans')
-    .snapshots();
+    .snapshots()
+    .map((snapshot) {
+      return snapshot.docs.map((doc) {
+        return {'id': doc.id, ...doc.data()};
+      }).toList();
+    });
 
-Stream<QuerySnapshot> mealPlanStreamInRange(DateTime min, DateTime max) {
+Stream<List<Map<String, dynamic>>> mealPlanStreamInRange(
+  DateTime min,
+  DateTime max,
+) {
   return FirebaseFirestore.instance
       .collection('users')
       .doc(_userId)
@@ -151,16 +159,66 @@ Stream<QuerySnapshot> mealPlanStreamInRange(DateTime min, DateTime max) {
         isGreaterThanOrEqualTo: min,
         isLessThanOrEqualTo: max,
       )
-      .snapshots();
+      .snapshots()
+      .map(
+        (snapshot) =>
+            snapshot.docs.map((doc) => {'id': doc.id, ...doc.data()}).toList(),
+      );
 }
 
-Future<QuerySnapshot<Map<String, dynamic>>> getMealsFromListOfIds(
-  List<String> ids,
-) async {
-  return await FirebaseFirestore.instance
+// Future<QuerySnapshot<Map<String, dynamic>>> getMealsFromListOfIds(
+//   List<String> ids,
+// ) async {
+//   return await FirebaseFirestore.instance
+//       .collection('users')
+//       .doc(_userId)
+//       .collection('meals')
+//       .where(FieldPath.documentId, whereIn: ids)
+//       .get();
+// }
+
+Future<List<Meal>> getMealsFromListOfIds(List<String> ids) async {
+  if (ids.isEmpty) return [];
+
+  final uniqueIds = ids.toSet().toList();
+
+  final firestore = FirebaseFirestore.instance
       .collection('users')
       .doc(_userId)
-      .collection('meals')
-      .where(FieldPath.documentId, whereIn: ids)
-      .get();
+      .collection('meals');
+
+  // Firestore whereIn supports up to 30 values per query.
+  final chunks = <List<String>>[];
+
+  for (var i = 0; i < uniqueIds.length; i += 30) {
+    chunks.add(
+      uniqueIds.skip(i).take(30).toList(),
+    );
+  }
+
+  final snapshots = await Future.wait(
+    chunks.map(
+      (chunk) => firestore
+          .where(FieldPath.documentId, whereIn: chunk)
+          .get(),
+    ),
+  );
+
+  final meals = snapshots
+      .expand((snapshot) => snapshot.docs)
+      .map((doc) => Meal.fromFirebaseJson({
+            'id': doc.id,
+            ...doc.data(),
+          }))
+      .toList();
+
+  // Restore the original ID order.
+  final mealsById = {
+    for (final meal in meals) meal.mealDocumentId: meal,
+  };
+
+  return uniqueIds
+      .where((id) => mealsById.containsKey(id))
+      .map((id) => mealsById[id]!)
+      .toList();
 }
